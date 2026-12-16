@@ -2,12 +2,11 @@ const MAX_QUESTIONS = 10;
 const MAX_SCORE = 700;
 
 const STORAGE_KEYS = {
-  tests: "ti_tests_v3",
-  students: "ti_students_v3",
-  schedule: "ti_schedule_v3",
-  notes: "ti_notes_v3",
-  familyPhoto: "ti_family_photo_v3",
-  score: "ti_score_v3"
+  tests: "do_tests_v1",
+  students: "do_students_v1",
+  schedule: "do_schedule_v1",
+  notes: "do_notes_v1",
+  heroPhoto: "do_hero_photo_v1"
 };
 
 const DEFAULT_TESTS = [
@@ -123,8 +122,8 @@ const DEFAULT_SCHEDULE = [
 ];
 
 const DEFAULT_NOTES = [
-  { id: 1, author: "Günel Müəllimə", text: "Cümə günü 4A sinfində 700 ballıq asan KSQ keçiriləcək." },
-  { id: 2, author: "Rəşad Müəllim", text: "Yeni qarışıq testlər əlavə olundu, uğurlar!" }
+  { id: 1, author: "Günel Müəllimə", text: "Cümə günü 4A sinfində 700 ballıq KSQ keçiriləcək." },
+  { id: 2, author: "Rəşad Müəllim", text: "Yeni qarışıq fənn testləri portala əlavə olundu." }
 ];
 
 const loadData = (key, fallback) => {
@@ -145,8 +144,7 @@ let state = {
   students: loadData(STORAGE_KEYS.students, DEFAULT_STUDENTS),
   schedule: loadData(STORAGE_KEYS.schedule, DEFAULT_SCHEDULE),
   notes: loadData(STORAGE_KEYS.notes, DEFAULT_NOTES),
-  familyPhoto: localStorage.getItem(STORAGE_KEYS.familyPhoto) || "images/hero.jpg",
-  scoreM: Number(localStorage.getItem(STORAGE_KEYS.score) || 500),
+  heroPhoto: localStorage.getItem(STORAGE_KEYS.heroPhoto) || "images/hero.jpg",
   gradeFilter: "all",
   subjectFilter: "all",
   testQuery: "",
@@ -184,8 +182,8 @@ function launchConfetti() {
   const ctx = canvas.getContext("2d");
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  const colors = ["#2563eb", "#0f766e", "#f59e0b", "#ec4899", "#10b981"];
-  const pieces = Array.from({ length: 110 }, () => ({
+  const colors = ["#2563eb", "#0f766e", "#f59e0b", "#10b981"];
+  const pieces = Array.from({ length: 90 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * -canvas.height,
     r: 5 + Math.random() * 6,
@@ -202,7 +200,7 @@ function launchConfetti() {
       ctx.fillStyle = p.c;
       ctx.fillRect(p.x, p.y, p.r, p.r * 0.7);
     });
-    if (++frame < 120) requestAnimationFrame(tick);
+    if (++frame < 110) requestAnimationFrame(tick);
     else ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
   tick();
@@ -224,15 +222,15 @@ function closeModal(id) {
   $(id)?.classList.remove("open");
 }
 
-/* --- AİLƏ ŞƏKLİ (PINTEREST / FAYL) --- */
-function applyFamilyPhoto(src) {
-  state.familyPhoto = src;
-  ["family-hero-img", "surprise-family-img", "photo-preview-img"].forEach((id) => {
+/* --- PORTAL ŞƏKLİ (PINTEREST / FAYL) --- */
+function applyHeroPhoto(src) {
+  state.heroPhoto = src;
+  ["hero-portal-img", "photo-preview-img"].forEach((id) => {
     const el = $(id);
     if (el) el.src = src;
   });
   try {
-    localStorage.setItem(STORAGE_KEYS.familyPhoto, src);
+    localStorage.setItem(STORAGE_KEYS.heroPhoto, src);
   } catch {
     showToast("Şəkil ölçüsü böyükdür, kiçik şəkil seçin.");
   }
@@ -250,8 +248,8 @@ function compressAndSaveImage(file) {
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
-      applyFamilyPhoto(dataUrl);
-      showToast("Pinterest / cihaz şəkli uğurla yeniləndi!");
+      applyHeroPhoto(dataUrl);
+      showToast("Şəkil uğurla yeniləndi!");
     };
     img.src = e.target.result;
   };
@@ -477,7 +475,7 @@ function finishExam() {
   examSession.lastScore = score700;
 
   $("result-score-circle").textContent = `${score700}`;
-  $("result-heading").textContent = score700 >= 600 ? "Möhtəşəm! (700-ə yaxın!) 🏆" : score700 >= 450 ? "Əla Nəticə! 🎉" : "Yaxşı cəhd! 💪";
+  $("result-heading").textContent = score700 >= 600 ? "Əla Nəticə! 🏆" : score700 >= 450 ? "Yaxşı Nəticə! 🎉" : "Təkrar tövsiyə olunur";
   $("result-summary").textContent = `${questions.length} sualdan ${correct} düzgün cavab • ${score700} / 700 bal (${pct}%)`;
   $("result-review").innerHTML = reviewHtml;
   $("exam-runner").style.display = "none";
@@ -622,8 +620,7 @@ window.deleteNote = function (id) {
 
 /* --- INIT --- */
 document.addEventListener("DOMContentLoaded", () => {
-  applyFamilyPhoto(state.familyPhoto);
-  $("score-counter").textContent = `${state.scoreM}M`;
+  applyHeroPhoto(state.heroPhoto);
   renderTests();
   renderSchedule();
   renderJournal();
@@ -637,44 +634,26 @@ document.addEventListener("DOMContentLoaded", () => {
     card.addEventListener("click", () => switchSection(card.dataset.jump))
   );
   $("btn-go-tests").addEventListener("click", () => switchSection("tests"));
+  $("btn-go-journal").addEventListener("click", () => switchSection("journal"));
+  $("btn-go-schedule").addEventListener("click", () => switchSection("schedule"));
 
-  const give500M = () => {
-    state.scoreM += 500;
-    localStorage.setItem(STORAGE_KEYS.score, state.scoreM);
-    $("score-counter").textContent = `${state.scoreM}M`;
-    launchConfetti();
-    showToast("Təbriklər! Portala +500 Milyon Bal verildi! 🏆");
-  };
-  $("btn-score-500m").addEventListener("click", give500M);
-  $("btn-give-500m").addEventListener("click", give500M);
-  $("btn-surprise-500m").addEventListener("click", give500M);
+  $("btn-change-hero-photo").addEventListener("click", () => openModal("modal-photo"));
 
-  $("btn-family-surprise").addEventListener("click", () => {
-    launchConfetti();
-    openModal("modal-surprise");
-  });
-
-  $("btn-change-family-photo").addEventListener("click", () => openModal("modal-photo"));
-  $("btn-surprise-change-photo").addEventListener("click", () => {
-    closeModal("modal-surprise");
-    openModal("modal-photo");
-  });
-
-  $("family-file-input").addEventListener("change", (e) => {
+  $("hero-file-input").addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (file) compressAndSaveImage(file);
   });
 
   $("btn-save-photo-url").addEventListener("click", () => {
-    const url = $("family-url-input").value.trim();
+    const url = $("hero-url-input").value.trim();
     if (!url) return showToast("Zəhmət olmasa şəkil linkini daxil edin.");
-    applyFamilyPhoto(url);
+    applyHeroPhoto(url);
     showToast("Şəkil linki yadda saxlandı!");
   });
 
-  $("btn-reset-family-photo").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEYS.familyPhoto);
-    applyFamilyPhoto("images/hero.jpg");
+  $("btn-reset-hero-photo").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEYS.heroPhoto);
+    applyHeroPhoto("images/hero.jpg");
     showToast("İlkin şəkil bərpa edildi.");
   });
 
@@ -706,12 +685,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("btn-random-mixed-quiz").addEventListener("click", startMixedRandomExam);
 
-  // Create test modal
-  $("btn-open-create-test").addEventListener("click", () => {
+  const openCreateTest = () => {
     $("builder-questions-list").innerHTML = "";
     addBuilderQuestionRow();
     openModal("modal-create-test");
-  });
+  };
+  $("btn-open-create-test").addEventListener("click", openCreateTest);
+  $("btn-top-create-test").addEventListener("click", openCreateTest);
   $("btn-add-question-row").addEventListener("click", addBuilderQuestionRow);
 
   $("create-test-form").addEventListener("submit", (e) => {
