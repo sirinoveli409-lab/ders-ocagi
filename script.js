@@ -1,3 +1,43 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  orderBy,
+  limit,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =========================================================
+   FIREBASE KONFİQURASİYASI
+   Öz Firebase layihənizdən aldığınız məlumatları bura yazın:
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDEDDeGOmZXGsVSKNmRDhPq2vPC75JyBZI",
+  authDomain: "ders-ocagi.firebaseapp.com",
+  projectId: "ders-ocagi",
+  storageBucket: "ders-ocagi.firebasestorage.app",
+  messagingSenderId: "1057614432914",
+  appId: "1:1057614432914:web:eab9e21318bc4b5fc8344b",
+  measurementId: "G-Q5G7NV0MJ9"
+};
+
+const isFirebaseConfigured = !firebaseConfig.apiKey.startsWith("BURAYA_");
+let auth = null;
+let db = null;
+
+if (isFirebaseConfigured) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+}
+
 const MAX_QUESTIONS = 10;
 const MAX_SCORE = 700;
 
@@ -145,6 +185,7 @@ let state = {
   schedule: loadData(STORAGE_KEYS.schedule, DEFAULT_SCHEDULE),
   notes: loadData(STORAGE_KEYS.notes, DEFAULT_NOTES),
   heroPhoto: localStorage.getItem(STORAGE_KEYS.heroPhoto) || "images/hero.jpg",
+  isAdmin: false,
   gradeFilter: "all",
   subjectFilter: "all",
   testQuery: "",
@@ -222,8 +263,8 @@ function closeModal(id) {
   $(id)?.classList.remove("open");
 }
 
-/* --- PORTAL ŞƏKLİ (PINTEREST / FAYL) --- */
-function applyHeroPhoto(src) {
+/* --- FIREBASE: ORTAQ ŞƏKİL & ZİYARƏTÇİ İZLƏMƏ --- */
+function applyHeroPhotoLocal(src) {
   state.heroPhoto = src;
   ["hero-portal-img", "photo-preview-img"].forEach((id) => {
     const el = $(id);
@@ -231,9 +272,86 @@ function applyHeroPhoto(src) {
   });
   try {
     localStorage.setItem(STORAGE_KEYS.heroPhoto, src);
-  } catch {
-    showToast("Şəkil ölçüsü böyükdür, kiçik şəkil seçin.");
+  } catch {}
+}
+
+async function saveGlobalHeroPhoto(src) {
+  applyHeroPhotoLocal(src);
+  if (db && state.isAdmin) {
+    try {
+      await setDoc(doc(db, "settings", "site"), { heroPhoto: src, updatedAt: serverTimestamp() }, { merge: true });
+      showToast("Şəkil hamı üçün yeniləndi!");
+    } catch (err) {
+      showToast("Buluda yazılarkən xəta: " + err.message);
+    }
+  } else {
+    showToast("Yerli olaraq yeniləndi.");
   }
+}
+
+async function loadGlobalHeroPhoto() {
+  if (!db) return;
+  try {
+    const snap = await getDoc(doc(db, "settings", "site"));
+    if (snap.exists() && snap.data().heroPhoto) {
+      applyHeroPhotoLocal(snap.data().heroPhoto);
+    }
+  } catch {}
+}
+
+function getDeviceInfo() {
+  const ua = navigator.userAgent;
+  const mobile = /Android|iPhone|iPad|iPod/i.test(ua);
+  return mobile ? "Mobil" : "Kompüter";
+}
+
+async function logVisit(actionText) {
+  if (!db) return;
+  try {
+    await addDoc(collection(db, "visits"), {
+      action: actionText,
+      device: getDeviceInfo(),
+      lang: navigator.language || "az",
+      createdAt: serverTimestamp(),
+      dateStr: new Date().toLocaleDateString("az-AZ")
+    });
+  } catch {}
+}
+
+async function loadVisitsTable() {
+  if (!db || !state.isAdmin) return;
+  const tbody = $("admin-visits-tbody");
+  tbody.innerHTML = `<tr><td colspan="3" class="muted">Yüklənir...</td></tr>`;
+  try {
+    const q = query(collection(db, "visits"), orderBy("createdAt", "desc"), limit(30));
+    const snap = await getDocs(q);
+    const today = new Date().toLocaleDateString("az-AZ");
+    let total = 0;
+    let todayCount = 0;
+    const rows = [];
+    snap.forEach((docSnap) => {
+      total++;
+      const d = docSnap.data();
+      if (d.dateStr === today) todayCount++;
+      const timeText = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString("az-AZ") : d.dateStr || "-";
+      rows.push(`<tr><td>${timeText}</td><td>${d.device || "-"}</td><td>${d.action || "Sayta giriş"}</td></tr>`);
+    });
+    $("admin-total-visits").textContent = total;
+    $("admin-today-visits").textContent = todayCount;
+    tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="3" class="muted">Hələ ziyarət qeydi yoxdur.</td></tr>`;
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="3" class="muted">Xəta: ${err.message}</td></tr>`;
+  }
+}
+
+function updateAdminUI() {
+  document.querySelectorAll(".admin-only").forEach((el) => {
+    el.style.display = state.isAdmin ? "inline-flex" : "none";
+  });
+  $("btn-open-admin").textContent = state.isAdmin ? "🛡️ Admin Paneli" : "🔒 Admin";
+  $("admin-login-view").style.display = state.isAdmin ? "none" : "block";
+  $("admin-dashboard-view").style.display = state.isAdmin ? "block" : "none";
+  if (state.isAdmin) loadVisitsTable();
 }
 
 function compressAndSaveImage(file) {
@@ -241,15 +359,14 @@ function compressAndSaveImage(file) {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = () => {
-      const maxW = 1100;
+      const maxW = 900;
       const scale = Math.min(1, maxW / img.width);
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
-      applyHeroPhoto(dataUrl);
-      showToast("Şəkil uğurla yeniləndi!");
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      saveGlobalHeroPhoto(dataUrl);
     };
     img.src = e.target.result;
   };
@@ -279,7 +396,7 @@ function renderTests() {
   $("stat-test-count").textContent = state.tests.length;
 
   if (!filtered.length) {
-    grid.innerHTML = `<div class="card"><p class="muted">Bu filtrə uyğun test tapılmadı. Yeni test yarada bilərsiniz!</p></div>`;
+    grid.innerHTML = `<div class="card"><p class="muted">Bu filtrə uyğun test tapılmadı.</p></div>`;
     return;
   }
 
@@ -297,7 +414,7 @@ function renderTests() {
       </div>
       <div class="test-actions">
         <button class="btn btn-primary" onclick="startExam('${t.id}')">▶ Onlayn Başlat</button>
-        <button class="btn-danger-sm" onclick="deleteTest('${t.id}')">Sil</button>
+        <button class="btn-danger-sm admin-only" style="display:${state.isAdmin ? "inline-flex" : "none"}" onclick="deleteTest('${t.id}')">Sil</button>
       </div>
     </article>`
     )
@@ -305,25 +422,22 @@ function renderTests() {
 }
 
 window.deleteTest = function (id) {
+  if (!state.isAdmin) return showToast("Yalnız Admin silə bilər.");
   state.tests = state.tests.filter((t) => t.id !== id);
   saveData(STORAGE_KEYS.tests, state.tests);
   renderTests();
-  showToast("Test silindi.");
 };
 
-/* --- YENİ TEST YARAT (MAKS 10 SUAL) --- */
 function updateBuilderCounter() {
   const count = $("builder-questions-list").children.length;
   $("builder-q-count").textContent = count;
   $("btn-add-question-row").disabled = count >= MAX_QUESTIONS;
 }
+window.updateBuilderCounter = updateBuilderCounter;
 
 function addBuilderQuestionRow() {
   const list = $("builder-questions-list");
-  if (list.children.length >= MAX_QUESTIONS) {
-    showToast("Maksimum 10 sual əlavə etmək olar!");
-    return;
-  }
+  if (list.children.length >= MAX_QUESTIONS) return showToast("Maksimum 10 sual əlavə etmək olar!");
   const div = document.createElement("div");
   div.className = "builder-q-card";
   div.innerHTML = `
@@ -352,7 +466,7 @@ function addBuilderQuestionRow() {
   updateBuilderCounter();
 }
 
-/* --- ONLAYN İMTAHAN (700 BAL) --- */
+/* --- ONLAYN İMTAHAN --- */
 let examSession = null;
 
 function launchExamObject(testObj) {
@@ -378,6 +492,7 @@ function launchExamObject(testObj) {
   renderExamStep();
   startExamTimer();
   openModal("modal-exam");
+  logVisit(`Test başladı: ${testObj.title}`);
 }
 
 window.startExam = function (id) {
@@ -393,10 +508,7 @@ function startMixedRandomExam() {
     }
   });
   const selected = shuffleArray(pool).slice(0, MAX_QUESTIONS);
-  if (!selected.length) {
-    showToast("Sual tapılmadı.");
-    return;
-  }
+  if (!selected.length) return showToast("Sual tapılmadı.");
   launchExamObject({
     title: "🎲 Qarışıq Sınaq (Bütün Fənlər)",
     grade: state.gradeFilter === "all" ? "1–9" : state.gradeFilter,
@@ -417,9 +529,7 @@ function startExamTimer() {
   examSession.timerId = setInterval(() => {
     examSession.secondsLeft--;
     updateClock();
-    if (examSession.secondsLeft <= 0) {
-      finishExam();
-    }
+    if (examSession.secondsLeft <= 0) finishExam();
   }, 1000);
 }
 
@@ -481,6 +591,7 @@ function finishExam() {
   $("exam-runner").style.display = "none";
   $("exam-result").style.display = "block";
   if (score700 >= 490) launchConfetti();
+  logVisit(`Test bitdi (${examSession.title}): ${score700}/700 bal`);
 }
 
 /* --- CƏDVƏL --- */
@@ -497,7 +608,7 @@ function renderSchedule() {
                 .map(
                   (i) => `<div class="lesson-item">
                 <div><strong>${i.subject}</strong><small>${i.time} • ${i.cls}</small></div>
-                <button class="btn-danger-sm" onclick="deleteLesson(${i.id})">×</button>
+                <button class="btn-danger-sm admin-only" style="display:${state.isAdmin ? "inline-flex" : "none"}" onclick="deleteLesson(${i.id})">×</button>
               </div>`
                 )
                 .join("")
@@ -509,12 +620,13 @@ function renderSchedule() {
 }
 
 window.deleteLesson = function (id) {
+  if (!state.isAdmin) return showToast("Yalnız Admin silə bilər.");
   state.schedule = state.schedule.filter((s) => s.id !== id);
   saveData(STORAGE_KEYS.schedule, state.schedule);
   renderSchedule();
 };
 
-/* --- JURNAL (700 BAL ŞKALASI) --- */
+/* --- JURNAL --- */
 function gradeLabel(score) {
   if (score >= 600) return "5 (Əla)";
   if (score >= 450) return "4 (Yaxşı)";
@@ -524,9 +636,7 @@ function gradeLabel(score) {
 
 function renderJournal() {
   const q = state.studentQuery.toLowerCase();
-  const visible = state.students.filter(
-    (s) => !q || s.name.toLowerCase().includes(q) || s.cls.toLowerCase().includes(q)
-  );
+  const visible = state.students.filter((s) => !q || s.name.toLowerCase().includes(q) || s.cls.toLowerCase().includes(q));
 
   $("stat-student-count").textContent = state.students.length;
   $("kpi-total").textContent = state.students.length;
@@ -548,7 +658,7 @@ function renderJournal() {
       <td>${s.cls}</td>
       <td><input type="number" class="score-input-sm" min="0" max="${MAX_SCORE}" value="${s.score}" onchange="updateStudentScore(${s.id}, this.value)" /></td>
       <td>${gradeLabel(s.score)}</td>
-      <td><button class="btn-danger-sm" onclick="deleteStudent(${s.id})">Sil</button></td>
+      <td><button class="btn-danger-sm admin-only" style="display:${state.isAdmin ? "inline-flex" : "none"}" onclick="deleteStudent(${s.id})">Sil</button></td>
     </tr>`
     )
     .join("");
@@ -573,6 +683,7 @@ window.updateStudentScore = function (id, val) {
 };
 
 window.deleteStudent = function (id) {
+  if (!state.isAdmin) return showToast("Yalnız Admin silə bilər.");
   state.students = state.students.filter((x) => x.id !== id);
   saveData(STORAGE_KEYS.students, state.students);
   renderJournal();
@@ -606,13 +717,14 @@ function renderNotes() {
     .map(
       (n) => `<div class="note-item">
       <div><strong>${n.author}:</strong> ${n.text}</div>
-      <button class="btn-danger-sm" onclick="deleteNote(${n.id})">×</button>
+      <button class="btn-danger-sm admin-only" style="display:${state.isAdmin ? "inline-flex" : "none"}" onclick="deleteNote(${n.id})">×</button>
     </div>`
     )
     .join("");
 }
 
 window.deleteNote = function (id) {
+  if (!state.isAdmin) return showToast("Yalnız Admin silə bilər.");
   state.notes = state.notes.filter((n) => n.id !== id);
   saveData(STORAGE_KEYS.notes, state.notes);
   renderNotes();
@@ -620,12 +732,70 @@ window.deleteNote = function (id) {
 
 /* --- INIT --- */
 document.addEventListener("DOMContentLoaded", () => {
-  applyHeroPhoto(state.heroPhoto);
+  applyHeroPhotoLocal(state.heroPhoto);
+  loadGlobalHeroPhoto();
+  logVisit("Sayta giriş");
+
   renderTests();
   renderSchedule();
   renderJournal();
   renderNotes();
   renderTimer();
+
+  if (!isFirebaseConfigured) {
+    $("firebase-warning").style.display = "block";
+  } else if (auth) {
+    onAuthStateChanged(auth, (user) => {
+      state.isAdmin = !!user;
+      $("admin-user-email").textContent = user ? `Admin: ${user.email}` : "";
+      updateAdminUI();
+      renderTests();
+      renderSchedule();
+      renderJournal();
+      renderNotes();
+    });
+  }
+
+  $("btn-open-admin").addEventListener("click", () => {
+    updateAdminUI();
+    openModal("modal-admin");
+  });
+
+  $("admin-login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!auth) return showToast("Əvvəlcə script.js-də Firebase məlumatlarını yazın.");
+    try {
+      await signInWithEmailAndPassword(auth, $("admin-email").value.trim(), $("admin-password").value);
+      showToast("Admin olaraq daxil oldunuz!");
+    } catch (err) {
+      showToast("Giriş xətası: e-poçt və ya şifrə yanlışdır.");
+    }
+  });
+
+  $("btn-admin-logout").addEventListener("click", async () => {
+    if (auth) await signOut(auth);
+    showToast("Admin çıxışı edildi.");
+  });
+
+  $("btn-refresh-visits").addEventListener("click", loadVisitsTable);
+
+  $("btn-change-hero-photo").addEventListener("click", () => openModal("modal-admin"));
+
+  $("hero-file-input").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) compressAndSaveImage(file);
+  });
+
+  $("btn-save-photo-url").addEventListener("click", () => {
+    const url = $("hero-url-input").value.trim();
+    if (!url) return showToast("Zəhmət olmasa şəkil linkini daxil edin.");
+    saveGlobalHeroPhoto(url);
+  });
+
+  $("btn-reset-hero-photo").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEYS.heroPhoto);
+    saveGlobalHeroPhoto("images/hero.jpg");
+  });
 
   document.querySelectorAll(".nav-btn").forEach((btn) =>
     btn.addEventListener("click", () => switchSection(btn.dataset.section))
@@ -637,31 +807,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-go-journal").addEventListener("click", () => switchSection("journal"));
   $("btn-go-schedule").addEventListener("click", () => switchSection("schedule"));
 
-  $("btn-change-hero-photo").addEventListener("click", () => openModal("modal-photo"));
-
-  $("hero-file-input").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (file) compressAndSaveImage(file);
-  });
-
-  $("btn-save-photo-url").addEventListener("click", () => {
-    const url = $("hero-url-input").value.trim();
-    if (!url) return showToast("Zəhmət olmasa şəkil linkini daxil edin.");
-    applyHeroPhoto(url);
-    showToast("Şəkil linki yadda saxlandı!");
-  });
-
-  $("btn-reset-hero-photo").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEYS.heroPhoto);
-    applyHeroPhoto("images/hero.jpg");
-    showToast("İlkin şəkil bərpa edildi.");
-  });
-
   document.querySelectorAll("[data-close]").forEach((btn) =>
     btn.addEventListener("click", () => closeModal(btn.dataset.close))
   );
 
-  // Filters & search
   document.querySelectorAll("#grade-filters .chip").forEach((chip) =>
     chip.addEventListener("click", () => {
       document.querySelectorAll("#grade-filters .chip").forEach((c) => c.classList.remove("active"));
@@ -715,10 +864,9 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTests();
     closeModal("modal-create-test");
     e.target.reset();
-    showToast("Yeni test (maks. 10 sual, 700 bal) yaradıldı!");
+    showToast("Yeni test yaradıldı!");
   });
 
-  // Exam controls
   $("btn-exam-prev").addEventListener("click", () => {
     if (examSession.index > 0) {
       examSession.index--;
@@ -749,11 +897,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     saveData(STORAGE_KEYS.students, state.students);
     renderJournal();
+    logVisit(`Jurnala yazıldı: ${name} (${examSession.lastScore}/700)`);
     $("exam-student-name").value = "";
-    showToast("Nəticə (700 ballıq) şagird jurnalına yazıldı!");
+    showToast("Nəticə şagird jurnalına yazıldı!");
   });
 
-  // Schedule, journal, tools
   $("schedule-form").addEventListener("submit", (e) => {
     e.preventDefault();
     state.schedule.push({
