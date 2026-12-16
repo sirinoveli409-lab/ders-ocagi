@@ -1,739 +1,437 @@
 <!DOCTYPE html>
-<html lang="az" class="scroll-smooth">
-<head><meta name="google-site-verification" content="tKeAjFdIqole3z_7HVI7nVJkQYAdBg2-ETPFqG3DrYo" />
+<html lang="az">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Təhsil İşıqları — Müəllim və Həmkarlar Portalı</title>
+  <title>Təhsil İşıqları — Müəllim Portalı</title>
+  <meta name="description" content="Müəllimlər üçün müasir tədris portalı: siniflər üzrə KSQ və onlayn testlər, şagird jurnalı, həftəlik dərs cədvəli və dərs alətləri." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a',
-            },
-            gold: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
-<body class="bg-[#FAF8F5] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300">
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Toast Notification -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 glass-card">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-teal-800 text-white flex items-center justify-center shadow-md">
-          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-        </div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-icon">✨</span>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">Təhsil İşıqları</h1>
-          <p class="text-[11px] font-medium text-brand-700 dark:text-brand-400 mt-0.5">Müəllim və Həmkarlar Portalı</p>
+          <strong>Təhsil İşıqları</strong>
+          <small>Müəllim Portalı</small>
         </div>
-      </div>
+      </a>
 
-      <!-- Desktop Nav -->
-      <nav id="desktop-nav" class="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl">
-        <button data-tab="home" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> Ana Səhifə
-        </button>
-        <button data-tab="schedule" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="calendar-days" class="w-4 h-4"></i> Dərs Cədvəli
-        </button>
-        <button data-tab="students" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="users" class="w-4 h-4"></i> Şagird Jurnalı
-        </button>
-        <button data-tab="quizzes" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="file-check-2" class="w-4 h-4"></i> Test &amp; KSQ
-        </button>
-        <button data-tab="colleagues" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="book-open-check" class="w-4 h-4"></i> Həmkarlar Otağı
-        </button>
-        <button data-tab="tools" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="wand-2" class="w-4 h-4"></i> Müəllim Alətləri
-        </button>
+      <nav class="nav" aria-label="Əsas menyu">
+        <button class="nav-btn active" data-section="home">Ana Səhifə</button>
+        <button class="nav-btn" data-section="tests">Test &amp; KSQ</button>
+        <button class="nav-btn" data-section="schedule">Dərs Cədvəli</button>
+        <button class="nav-btn" data-section="journal">Şagird Jurnalı</button>
+        <button class="nav-btn" data-section="tools">Alətlər &amp; Otaq</button>
       </nav>
 
-      <!-- Right Actions -->
-      <div class="flex items-center gap-2">
-        <button id="theme-toggle" aria-label="Görünüşü dəyiş" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
-          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
-          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-        </button>
-        <button id="mobile-menu-btn" aria-label="Menyu" class="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-          <i data-lucide="menu" class="w-5 h-5"></i>
+      <div class="topbar-actions">
+        <button id="btn-score-500m" class="btn btn-gold" title="Portala rekord qiymət ver!">
+          🏆 <span id="score-counter">500M</span> Bal
         </button>
       </div>
-    </div>
-
-    <!-- Mobile Nav Drawer -->
-    <div id="mobile-nav" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 grid grid-cols-2 gap-2">
-      <button data-tab="home" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 justify-center">
-        <i data-lucide="sparkles" class="w-4 h-4"></i> Ana Səhifə
-      </button>
-      <button data-tab="schedule" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 justify-center">
-        <i data-lucide="calendar-days" class="w-4 h-4"></i> Dərs Cədvəli
-      </button>
-      <button data-tab="students" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 justify-center">
-        <i data-lucide="users" class="w-4 h-4"></i> Şagird Jurnalı
-      </button>
-      <button data-tab="quizzes" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 justify-center">
-        <i data-lucide="file-check-2" class="w-4 h-4"></i> Test &amp; KSQ
-      </button>
-      <button data-tab="colleagues" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 justify-center">
-        <i data-lucide="book-open-check" class="w-4 h-4"></i> Həmkarlar Otağı
-      </button>
-      <button data-tab="tools" class="nav-tab px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 justify-center">
-        <i data-lucide="wand-2" class="w-4 h-4"></i> Müəllim Alətləri
-      </button>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-
-    <!-- ==================== TAB 1: ANA SƏHİFƏ ==================== -->
-    <section id="tab-home" class="tab-panel space-y-6 fade-in">
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-teal-950 to-brand-900 text-white shadow-xl border border-white/10">
-        <div class="grid lg:grid-cols-12 gap-6 items-center p-6 sm:p-10">
-          <div class="lg:col-span-7 space-y-5 z-10">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold tracking-wide">
-              <i data-lucide="award" class="w-4 h-4"></i>
-              <span>500 MİLYON DƏYƏRİNDƏ MÜƏLLİM PORTALI</span>
-            </div>
-            <h2 id="greeting-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Xoş Gəlmisiniz, Əziz Müəllimə!
-            </h2>
-            <p class="text-slate-200/90 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Dərslərinizi planlaşdırmaq, KSQ və onlayn sınaqlar keçirmək, şagird nailiyyətlərini izləmək və həmkarlarınızla resursları bölüşmək üçün hazırlanmış müasir rəqəmsal məkanınız.
-            </p>
-            <div class="flex flex-wrap gap-3 pt-1">
-              <button id="btn-open-surprise" class="glow-gold px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-sm shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2">
-                <i data-lucide="gift" class="w-4 h-4"></i> Ailə Sürprizini Aç
-              </button>
-              <button id="btn-give-500m" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-semibold text-sm transition flex items-center gap-2">
-                <i data-lucide="star" class="w-4 h-4 text-amber-300"></i> 500 Milyon Bal Ver!
-              </button>
-            </div>
+  <main class="container main-content">
+    <!-- ANA SƏHİFƏ -->
+    <section id="sec-home" class="page-section active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="badge badge-warm">💐 Müəllimlər üçün xüsusi portal</span>
+          <h1>Dərslər daha aydın, KSQ və jurnallar bir klikdə!</h1>
+          <p>
+            Bu portal əziz müəllimələrimiz üçün sevgi ilə hazırlanıb. Siniflərə uyğun
+            asan və qarışıq 10 suallıq KSQ-lər yaradın, şagirdlərin biliyini onlayn
+            yoxlayın və nəticələri avtomatik jurnala köçürün.
+          </p>
+          <div class="hero-buttons">
+            <button id="btn-family-surprise" class="btn btn-primary">🎁 Ailə Sürprizini Aç</button>
+            <button id="btn-go-tests" class="btn btn-secondary">📝 Test &amp; KSQ-yə keç</button>
+            <button id="btn-give-500m" class="btn btn-outline">⭐ 500 Milyon Bal Ver!</button>
           </div>
-          <div class="lg:col-span-5">
-            <div class="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl aspect-video">
-              <img src="images/hero.jpg" alt="Müəllim masası illüstrasiyası" class="w-full h-full object-cover max-w-full h-auto" />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent"></div>
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <strong id="stat-test-count">5</strong>
+              <span>Hazır KSQ / Quiz</span>
+            </div>
+            <div class="stat-pill">
+              <strong>Maks. 10</strong>
+              <span>Hər testdə sual</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-student-count">6</strong>
+              <span>Jurnalda şagird</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Həftəlik Dərs</span>
-            <span class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-brand-700 dark:text-brand-400 flex items-center justify-center">
-              <i data-lucide="calendar-check" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-lessons" class="text-2xl sm:text-3xl font-extrabold mt-2 text-slate-900 dark:text-white">0</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Planlaşdırılmış dərs saatı</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Orta Nailiyyət</span>
-            <span class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-avg" class="text-2xl sm:text-3xl font-extrabold mt-2 text-slate-900 dark:text-white">0%</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sinif üzrə ümumi nəticə</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Resurs &amp; Testlər</span>
-            <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <i data-lucide="folder-heart" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-2">
-            <p id="kpi-resources" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</p>
-            <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">+ <span id="kpi-quizzes">0</span> Test/KSQ</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Paylaşılan material və KSQ</p>
-        </div>
-
-        <div class="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-slate-900 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-800/50 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">500M Səs Sayı</span>
-            <span class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <i data-lucide="crown" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <p id="kpi-500m" class="text-2xl sm:text-3xl font-extrabold mt-2 text-amber-700 dark:text-amber-300">500M × 1</p>
-          <p class="text-xs text-amber-700/80 dark:text-amber-400/80 mt-1">Həmkarların rekord qiyməti</p>
-        </div>
-      </div>
-
-      <!-- Quote & Colleague Spotlight -->
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">
-                <i data-lucide="quote" class="w-4 h-4"></i> Günün Müəllim Hikməti
-              </span>
-              <button id="btn-next-quote" class="text-xs font-semibold text-slate-500 hover:text-brand-700 dark:hover:text-brand-400 flex items-center gap-1 transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenilə
-              </button>
-            </div>
-            <blockquote id="daily-quote-text" class="text-lg font-semibold text-slate-800 dark:text-slate-100 leading-relaxed italic">
-              "Müəllim bir şam kimidir — özü əriyərək başqalarının yolunu işıqlandırır."
-            </blockquote>
-            <p id="daily-quote-author" class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-3">— Xalq Hikməti</p>
-          </div>
-          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span class="text-xs text-slate-500 dark:text-slate-400">Hər gün yeni ilham mənbəyi</span>
-            <button data-goto="tools" class="quick-nav text-xs font-bold text-brand-700 dark:text-brand-400 hover:underline flex items-center gap-1">
-              Müəllim Alətlərinə Keç <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        <div class="hero-media">
+          <div class="photo-frame">
+            <img id="family-hero-img" src="images/hero.jpg" alt="Ailə və təhsil şəkli" />
+            <button id="btn-change-family-photo" class="photo-edit-btn" title="Pinterest-dən və ya cihazdan şəkil yüklə">
+              📌 Ailə Şəklini Dəyiş (Pinterest)
             </button>
           </div>
+          <p class="photo-caption" id="family-photo-caption">
+            Öz Pinterest şəklinizi yükləmək üçün yuxarıdakı düyməyə klikləyin.
+          </p>
         </div>
+      </div>
 
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm grid sm:grid-cols-12 gap-5 items-center">
-          <div class="sm:col-span-5 rounded-xl overflow-hidden aspect-[4/3] border border-slate-200 dark:border-slate-700">
-            <img src="images/colleagues.jpg" alt="Müəllimlər əməkdaşlığı" class="w-full h-full object-cover max-w-full h-auto" />
-          </div>
-          <div class="sm:col-span-7 space-y-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-brand-700 dark:text-brand-400 text-xs font-bold">
-              <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i> Həmkarlar Şurası
-            </span>
-            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Birlikdə Daha Güclü Təhsil</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Anamın və bütün dəyərli müəllim həmkarlarının əməyi əvəzsizdir. Burada KSQ və sınaqlar hazırlayın, dərs icmallarını paylaşın və bir-birinizə dəstək olun.
-            </p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button data-goto="quizzes" class="quick-nav px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
-                Quiz &amp; KSQ Hazırla
-              </button>
-              <button data-goto="colleagues" class="quick-nav px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">
-                Həmkarlar Otağına Bax
-              </button>
-              <button data-goto="students" class="quick-nav px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition">
-                Şagird Jurnalını Aç
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="quick-grid">
+        <article class="quick-card" data-jump="tests">
+          <div class="quick-icon">🎯</div>
+          <h3>Siniflərə görə Test &amp; KSQ</h3>
+          <p>1–4, 5–7 və 8–9-cu siniflər üçün asan və qarışıq fənn testləri (maksimum 10 sual).</p>
+        </article>
+        <article class="quick-card" data-jump="journal">
+          <div class="quick-icon">📊</div>
+          <h3>Canlı Qrafikli Jurnal</h3>
+          <p>Şagird ballarını izləyin, test nəticələrini bir kliklə yazın və Excel/CSV kimi yükləyin.</p>
+        </article>
+        <article class="quick-card" data-jump="schedule">
+          <div class="quick-icon">🗓️</div>
+          <h3>Həftəlik Dərs Cədvəli</h3>
+          <p>Dərsləri əlavə edin, redaktə edin və çap üçün hazır cədvəldən istifadə edin.</p>
+        </article>
+        <article class="quick-card" data-jump="tools">
+          <div class="quick-icon">⏱️</div>
+          <h3>Müəllim Alətləri</h3>
+          <p>Səsli dərs taymeri, təsadüfi şagird seçici və həmkarlar üçün elan lövhəsi.</p>
+        </article>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: DƏRS CƏDVƏLİ ==================== -->
-    <section id="tab-schedule" class="tab-panel hidden space-y-6 fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- TEST & KSQ -->
+    <section id="sec-tests" class="page-section">
+      <div class="section-header">
         <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Həftəlik Dərs Cədvəli</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Dərsləri günlərə görə izləyin, tamamlananları işarələyin və yenilərini əlavə edin.</p>
+          <h2>📝 Test &amp; KSQ Mərkəzi</h2>
+          <p>Sinifə və fənnə görə seçin — hər testdə maksimum 10 aydın sual var.</p>
         </div>
-        <button id="btn-show-add-lesson" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Dərs Əlavə Et
-        </button>
+        <div class="header-actions">
+          <button id="btn-random-mixed-quiz" class="btn btn-gold">🎲 Qarışıq Sınaq (10 sual)</button>
+          <button id="btn-open-create-test" class="btn btn-primary">+ Yeni Test / KSQ Yarat</button>
+        </div>
       </div>
 
-      <div id="day-filters" class="flex flex-wrap gap-2"></div>
-      <div id="lessons-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label>Sinif:</label>
+          <div class="chip-group" id="grade-filters">
+            <button class="chip active" data-grade="all">Hamısı</button>
+            <button class="chip" data-grade="1-4">1–4-cü sinif (Asan)</button>
+            <button class="chip" data-grade="5-7">5–7-ci sinif (Orta)</button>
+            <button class="chip" data-grade="8-9">8–9-cu sinif</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Fənn:</label>
+          <select id="subject-filter" class="select-input">
+            <option value="all">Bütün fənlər</option>
+            <option value="Qarışıq">Qarışıq (Hamısı)</option>
+            <option value="Riyaziyyat">Riyaziyyat</option>
+            <option value="Azərbaycan dili">Azərbaycan dili</option>
+            <option value="Həyat bilgisi">Həyat bilgisi</option>
+            <option value="İngilis dili">İngilis dili</option>
+          </select>
+        </div>
+        <label class="toggle-inline">
+          <input type="checkbox" id="chk-shuffle-questions" checked />
+          <span>Sualları qarışdır</span>
+        </label>
+      </div>
+
+      <div id="tests-grid" class="tests-grid"></div>
     </section>
 
-    <!-- ==================== TAB 3: ŞAGİRD JURNALI ==================== -->
-    <section id="tab-students" class="tab-panel hidden space-y-6 fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- DƏRS CƏDVƏLİ -->
+    <section id="sec-schedule" class="page-section">
+      <div class="section-header">
         <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Şagird Qiymətləndirmə və Analitika</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Balları birbaşa yeniləyin — qrafik, sinif ortalaması və CSV ixracı hazırdır.</p>
+          <h2>🗓️ Həftəlik Dərs Cədvəli</h2>
+          <p>Həftəlik dərsləri əlavə edin və istənilən vaxt çap edin.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-export-csv" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-bold transition flex items-center gap-2">
-            <i data-lucide="download" class="w-4 h-4"></i> CSV Yüklə
-          </button>
-          <button id="btn-show-add-student" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm transition flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> Yeni Şagird Əlavə Et
-          </button>
+        <div class="header-actions">
+          <button onclick="window.print()" class="btn btn-outline">🖨️ Çap Et</button>
         </div>
       </div>
 
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="clipboard-list" class="w-4 h-4 text-brand-600"></i> Sinif Siyahısı
-            </h3>
-            <input id="student-search" type="text" placeholder="Şagird axtar..." class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase">
+      <form id="schedule-form" class="inline-form card">
+        <select id="sched-day" class="select-input" required>
+          <option value="Bazar ertəsi">Bazar ertəsi</option>
+          <option value="Çərşənbə axşamı">Çərşənbə axşamı</option>
+          <option value="Çərşənbə">Çərşənbə</option>
+          <option value="Cümə axşamı">Cümə axşamı</option>
+          <option value="Cümə">Cümə</option>
+        </select>
+        <input type="text" id="sched-time" class="text-input" placeholder="Saat (məs. 09:00)" required />
+        <input type="text" id="sched-subject" class="text-input" placeholder="Fənn (məs. Riyaziyyat)" required />
+        <input type="text" id="sched-class" class="text-input" placeholder="Sinif (məs. 4A)" required />
+        <button type="submit" class="btn btn-primary">+ Dərs Əlavə Et</button>
+      </form>
+
+      <div id="schedule-grid" class="schedule-grid"></div>
+    </section>
+
+    <!-- ŞAGİRD JURNALI -->
+    <section id="sec-journal" class="page-section">
+      <div class="section-header">
+        <div>
+          <h2>📊 Şagird Jurnalı</h2>
+          <p>Balları yeniləyin, qrafiki izləyin və CSV/Excel olaraq yükləyin.</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-export-csv" class="btn btn-secondary">📥 CSV / Excel Yüklə</button>
+          <button id="btn-reset-data" class="btn btn-outline">↺ İlkin Məlumatları Bərpa Et</button>
+        </div>
+      </div>
+
+      <form id="student-form" class="inline-form card">
+        <input type="text" id="student-name" class="text-input" placeholder="Şagirdin adı və soyadı" required />
+        <input type="text" id="student-class" class="text-input" placeholder="Sinif (məs. 5B)" required />
+        <input type="number" id="student-score" class="text-input" placeholder="Bal (0-100)" min="0" max="100" required />
+        <button type="submit" class="btn btn-primary">+ Şagird Əlavə Et</button>
+      </form>
+
+      <div class="journal-layout">
+        <div class="card table-card">
+          <h3>Şagird Siyahısı</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-4 py-3 font-semibold">Şagird</th>
-                  <th class="px-4 py-3 font-semibold">Sinif</th>
-                  <th class="px-4 py-3 font-semibold">Bal (0-100)</th>
-                  <th class="px-4 py-3 font-semibold">Səviyyə</th>
-                  <th class="px-4 py-3 font-semibold text-right">Əməliyyat</th>
+                  <th>Şagird</th>
+                  <th>Sinif</th>
+                  <th>Bal</th>
+                  <th>Qiymət</th>
+                  <th>Əməliyyat</th>
                 </tr>
               </thead>
-              <tbody id="students-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              <tbody id="journal-tbody"></tbody>
             </table>
           </div>
         </div>
 
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
-          <div class="mb-4">
-            <h3 class="font-bold text-slate-900 dark:text-white">Nailiyyət Qrafiki</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Şagirdlərin cari göstəriciləri</p>
-          </div>
-          <div class="relative h-72 w-full">
-            <canvas id="studentsChart"></canvas>
-          </div>
+        <div class="card chart-card">
+          <h3>Canlı Müvəffəqiyyət Qrafiki</h3>
+          <div id="journal-chart" class="bar-chart"></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: TEST, KSQ VƏ SINAQ MƏRKƏZİ ==================== -->
-    <section id="tab-quizzes" class="tab-panel hidden space-y-6 fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- ALƏTLƏR & HƏMKARLAR OTAĞI -->
+    <section id="sec-tools" class="page-section">
+      <div class="section-header">
         <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Quiz, KSQ və Onlayn Sınaq Mərkəzi</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Yeni KSQ, sınaq və ya quizlər hazırlayın və şagirdlərə onlayn test işlədin.</p>
-        </div>
-        <button id="btn-show-create-quiz" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i> Yeni Test / KSQ Yarat
-        </button>
-      </div>
-
-      <div id="quiz-type-filters" class="flex flex-wrap gap-2"></div>
-      <div id="quizzes-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <!-- Live Online Test Runner Panel -->
-      <div id="quiz-runner-panel" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-brand-500/40 shadow-xl space-y-6 fade-in">
-        <div id="runner-intro" class="max-w-lg mx-auto text-center space-y-4">
-          <span id="runner-badge" class="inline-block px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-400 text-xs font-bold">KSQ</span>
-          <h3 id="runner-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">Test Adı</h3>
-          <p id="runner-meta" class="text-sm text-slate-500 dark:text-slate-400"></p>
-          <div class="text-left space-y-2 pt-2">
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Şagirdin Adı və Soyadı</label>
-            <input id="runner-student-name" type="text" placeholder="Məs: Aysel Məmmədova" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <div id="runner-quick-students" class="flex flex-wrap gap-1.5 pt-1"></div>
-          </div>
-          <div class="flex gap-3 pt-2">
-            <button id="btn-cancel-runner" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Geri Qayıt</button>
-            <button id="btn-begin-test" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-md transition">Testə Başla ▶</button>
-          </div>
-        </div>
-
-        <div id="runner-active" class="hidden space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <span id="runner-active-student" class="text-xs font-bold text-brand-700 dark:text-brand-400"></span>
-              <h4 id="runner-active-title" class="text-lg font-extrabold text-slate-900 dark:text-white"></h4>
-            </div>
-            <div class="flex items-center gap-3">
-              <span id="runner-progress-text" class="text-xs font-bold text-slate-500 dark:text-slate-400">Sual 1 / 4</span>
-              <span id="runner-timer" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-sm font-extrabold tabular-nums">10:00</span>
-            </div>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div id="runner-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 25%"></div>
-          </div>
-          <div class="space-y-4">
-            <p id="runner-question-text" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed"></p>
-            <div id="runner-options" class="grid sm:grid-cols-2 gap-3"></div>
-          </div>
-          <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-            <button id="btn-prev-q" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">← Əvvəlki</button>
-            <div class="flex gap-2">
-              <button id="btn-next-q" class="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">Növbəti →</button>
-              <button id="btn-finish-test" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Testi Bitir ✓</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="runner-result" class="hidden space-y-6">
-          <div class="text-center space-y-2">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mx-auto">
-              <i data-lucide="award" class="w-7 h-7"></i>
-            </div>
-            <h3 id="result-headline" class="text-2xl font-extrabold text-slate-900 dark:text-white">Nəticə Hazırdır!</h3>
-            <p id="result-sub" class="text-sm text-slate-500 dark:text-slate-400"></p>
-            <div class="flex justify-center gap-4 pt-2">
-              <div class="px-5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="block text-[11px] font-semibold text-slate-500 uppercase">Bal</span>
-                <span id="result-score" class="text-2xl font-extrabold text-brand-700 dark:text-brand-400">0%</span>
-              </div>
-              <div class="px-5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <span class="block text-[11px] font-semibold text-slate-500 uppercase">Doğru Cavab</span>
-                <span id="result-correct" class="text-2xl font-extrabold text-emerald-600">0/0</span>
-              </div>
-            </div>
-          </div>
-          <div id="result-review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
-          <div class="flex flex-wrap justify-center gap-3 pt-2">
-            <button id="btn-sync-journal" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Nəticəni Şagird Jurnalına Yaz</button>
-            <button id="btn-close-result" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-brand-700 text-white text-xs font-bold transition">Testlərə Qayıt</button>
-          </div>
+          <h2>⏱️ Müəllim Alətləri &amp; Həmkarlar Otağı</h2>
+          <p>Dərsdə vaxtı idarə edin, təsadüfi şagird seçin və həmkarlarla paylaşın.</p>
         </div>
       </div>
 
-      <!-- Recent Online Test Results -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600"></i> Son Onlayn Test Nəticələri
-          </h3>
-          <span id="quiz-results-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 nəticə</span>
+      <div class="tools-grid">
+        <div class="card tool-card">
+          <h3>⏳ Dərs Taymeri (Səsli)</h3>
+          <div class="timer-display" id="timer-display">05:00</div>
+          <div class="timer-presets">
+            <button class="chip" data-mins="1">1 dəq</button>
+            <button class="chip" data-mins="5">5 dəq</button>
+            <button class="chip" data-mins="10">10 dəq</button>
+            <button class="chip" data-mins="15">15 dəq</button>
+          </div>
+          <div class="timer-controls">
+            <button id="btn-timer-start" class="btn btn-primary">▶ Başlat</button>
+            <button id="btn-timer-pause" class="btn btn-outline">⏸ Dayandır</button>
+            <button id="btn-timer-reset" class="btn btn-outline">↺ Sıfırla</button>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase">
-              <tr>
-                <th class="px-4 py-3 font-semibold">Şagird</th>
-                <th class="px-4 py-3 font-semibold">Test / KSQ</th>
-                <th class="px-4 py-3 font-semibold">Doğru</th>
-                <th class="px-4 py-3 font-semibold">Nəticə</th>
-                <th class="px-4 py-3 font-semibold">Tarix</th>
-              </tr>
-            </thead>
-            <tbody id="quiz-results-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-          </table>
+
+        <div class="card tool-card">
+          <h3>🎯 Təsadüfi Şagird Seçici</h3>
+          <p class="muted">Jurnaldakı şagirdlər arasından ədalətli seçim edin.</p>
+          <div class="picker-result" id="picker-result">Kim cavab verəcək?</div>
+          <button id="btn-pick-student" class="btn btn-secondary">🎲 Şagird Seç</button>
         </div>
+      </div>
+
+      <div class="card colleagues-card">
+        <div class="colleagues-banner">
+          <img src="images/colleagues.jpg" alt="Müəllim həmkarlar" />
+          <div class="colleagues-overlay">
+            <h3>👩‍🏫 Həmkarlar Elan &amp; Resurs Lövhəsi</h3>
+            <p>Məktəb elanlarını, iclas vaxtlarını və faydalı materialları burada paylaşın.</p>
+          </div>
+        </div>
+
+        <form id="note-form" class="inline-form">
+          <input type="text" id="note-author" class="text-input" placeholder="Müəllimin adı" required />
+          <input type="text" id="note-text" class="text-input" placeholder="Elan və ya resurs qeydi..." required />
+          <button type="submit" class="btn btn-primary">+ Paylaş</button>
+        </form>
+
+        <div id="notes-list" class="notes-list"></div>
       </div>
     </section>
-
-    <!-- ==================== TAB 5: HƏMKARLAR OTAĞI ==================== -->
-    <section id="tab-colleagues" class="tab-panel hidden space-y-6 fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Həmkarlar Otağı və Metodiki Resurslar</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Müəllim yoldaşlarınızla faydalı icmallar, testlər və elanlar paylaşın.</p>
-        </div>
-        <button id="btn-show-add-resource" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
-          <i data-lucide="file-plus-2" class="w-4 h-4"></i> Resurs Paylaş
-        </button>
-      </div>
-
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-8 space-y-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="resource-search" type="text" placeholder="Resurs və ya müəllim axtar..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <select id="resource-category-filter" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="Hamısı">Bütün Kateqoriyalar</option>
-              <option value="Dərs İcmalı">Dərs İcmalı</option>
-              <option value="Test Bankı">Test Bankı</option>
-              <option value="Təqdimat">Təqdimat</option>
-              <option value="İnteraktiv Oyun">İnteraktiv Oyun</option>
-            </select>
-          </div>
-          <div id="resources-list" class="grid sm:grid-cols-2 gap-4"></div>
-        </div>
-
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 h-fit">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="megaphone" class="w-4 h-4 text-amber-500"></i> Müəllimlər Şurası Elanları
-            </h3>
-          </div>
-          <form id="announcement-form" class="space-y-2">
-            <input id="ann-author" type="text" required placeholder="Adınız (məs: Sevinc m.)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <textarea id="ann-text" rows="2" required placeholder="Həmkarlara qısa mesaj və ya elan yazın..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
-            <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-brand-700 hover:bg-slate-800 dark:hover:bg-brand-800 text-white text-xs font-bold transition">
-              Elanı Paylaş
-            </button>
-          </form>
-          <div id="announcements-list" class="space-y-3 pt-2 max-h-96 overflow-y-auto"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 6: MÜƏLLİM ALƏTLƏRİ ==================== -->
-    <section id="tab-tools" class="tab-panel hidden space-y-6 fade-in">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Sürətli Müəllim Alətləri</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Dərs zamanı işinizi asanlaşdıran praktik rəqəmsal köməkçilər.</p>
-        </div>
-        <button id="btn-reset-demo" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 text-xs font-bold transition self-start sm:self-auto">
-          İlkin Məlumatları Bərpa Et
-        </button>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-6">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div class="flex items-center gap-2 text-brand-700 dark:text-brand-400 font-bold text-sm">
-              <i data-lucide="timer" class="w-4 h-4"></i> Dərs Taymeri
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tapşırıq və ya qrup işi üçün vaxt ölçən</p>
-            <div id="timer-display" class="text-5xl font-extrabold tracking-tight text-center my-6 text-slate-900 dark:text-white tabular-nums">
-              15:00
-            </div>
-            <div class="flex justify-center gap-2 mb-4">
-              <button data-mins="5" class="timer-preset px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-brand-100 dark:hover:bg-brand-900 transition">5 dəq</button>
-              <button data-mins="15" class="timer-preset px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-brand-100 dark:hover:bg-brand-900 transition">15 dəq</button>
-              <button data-mins="45" class="timer-preset px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-brand-100 dark:hover:bg-brand-900 transition">45 dəq</button>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <button id="timer-start" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">Başlat</button>
-            <button id="timer-pause" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Dayandır</button>
-            <button id="timer-reset" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">Sıfırla</button>
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
-              <i data-lucide="shuffle" class="w-4 h-4"></i> Lövhəyə Kim Çıxır?
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Şagird jurnalından təsadüfi seçim</p>
-            <div id="picked-student-box" class="my-6 p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-800/60 border border-amber-200/70 dark:border-slate-700 text-center min-h-[104px] flex flex-col items-center justify-center">
-              <span id="picked-student-name" class="text-xl font-extrabold text-slate-900 dark:text-white">Seçim gözlənilir...</span>
-              <span id="picked-student-class" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Düyməyə klikləyin</span>
-            </div>
-          </div>
-          <button id="btn-pick-student" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
-            <i data-lucide="sparkles" class="w-4 h-4"></i> Təsadüfi Şagird Seç
-          </button>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
-          <div>
-            <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm">
-              <i data-lucide="calculator" class="w-4 h-4"></i> Sürətli Orta Bal Hesablayıcı
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Qiymətləri vergüllə ayıraraq yazın (məs: 85, 90, 78, 95)</p>
-            <input id="calc-grades-input" type="text" value="88, 92, 95, 85" class="mt-4 w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <div class="mt-4 p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 text-center">
-              <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase">Hesablanmış Orta Bal</span>
-              <p id="calc-result" class="text-3xl font-extrabold text-indigo-900 dark:text-white mt-1">90.0</p>
-            </div>
-          </div>
-          <button id="btn-calc-avg" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-            Hesabla
-          </button>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- ==================== MODALS ==================== -->
-
-  <!-- Family Surprise Modal -->
-  <div id="modal-surprise" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-amber-300/60 dark:border-amber-700/50 shadow-2xl relative fade-in text-center space-y-4">
-      <button id="close-surprise" class="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-lg">
-        <i data-lucide="heart" class="w-8 h-8"></i>
+  <!-- MODAL: AİLƏ SÜRPRİZİ -->
+  <div id="modal-surprise" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close="modal-surprise">&times;</button>
+      <div class="surprise-content">
+        <span class="badge badge-warm">💖 Sevgi ilə hazırlanıb</span>
+        <h2>Əziz Anam, Atam və Dəyərli Müəllimlər!</h2>
+        <img id="surprise-family-img" src="images/hero.jpg" alt="Ailə şəkli" class="surprise-photo" />
+        <p>
+          Bu portal sizin əməyinizə olan böyük hörmət və sevginin kiçik bir hədiyyəsidir.
+          Hər gün şagirdlərə işıq saçdığınız üçün təşəkkür edirik! 🌟
+        </p>
+        <div class="modal-actions">
+          <button id="btn-surprise-change-photo" class="btn btn-outline">📌 Şəkli Pinterest-dən Dəyiş</button>
+          <button class="btn btn-gold" id="btn-surprise-500m">🏆 500 Milyon Bal Ver!</button>
+        </div>
       </div>
-      <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Əziz Anama və Atama Sevgilərlə!</h3>
-      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-        Anamın hər gün böyük sevgi və fədakarlıqla şagirdlərinə öyrətdiyi dəyərlər dünyanın bütün mükafatlarından üstündür. Bu portal sizin əməyinizə olan sonsuz hörmətimin kiçik bir hədiyyəsidir!
-      </p>
-      <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-300 text-xs font-bold">
-        ✨ Qiymət: 500,000,000+ Bal &amp; Sonsuz Təşəkkür! ✨
-      </div>
-      <button id="btn-surprise-confetti" class="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition">
-        Təbriki Qeyd Et 🎉
-      </button>
     </div>
   </div>
 
-  <!-- Add Lesson Modal -->
-  <div id="modal-lesson" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 fade-in">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Yeni Dərs Əlavə Et</h3>
-        <button id="close-lesson-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- MODAL: AİLƏ ŞƏKLİNİ DƏYİŞ (PINTEREST / FAYL) -->
+  <div id="modal-photo" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close="modal-photo">&times;</button>
+      <h2>📌 Ailə Şəklini Dəyiş</h2>
+      <p class="muted">Pinterest-dən bəyəndiyiniz şəkli iki rahat üsulla buraya əlavə edə bilərsiniz:</p>
+
+      <div class="photo-upload-box">
+        <h4>Üsul 1: Pinterest-dən endirdiyiniz şəkli seçin (Ən etibarlı)</h4>
+        <label class="file-drop-label" for="family-file-input">
+          📁 Kompüterdən və ya telefondan şəkil seçin
+          <input type="file" id="family-file-input" accept="image/*" hidden />
+        </label>
       </div>
-      <form id="lesson-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Gün</label>
-          <select id="lesson-day" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-            <option>Bazar ertəsi</option>
-            <option>Çərşənbə axşamı</option>
-            <option>Çərşənbə</option>
-            <option>Cümə axşamı</option>
-            <option>Cümə</option>
-          </select>
+
+      <div class="photo-upload-box">
+        <h4>Üsul 2: Pinterest şəkil linkini (URL) yapışdırın</h4>
+        <div class="url-row">
+          <input type="url" id="family-url-input" class="text-input" placeholder="https://i.pinimg.com/..." />
+          <button id="btn-save-photo-url" class="btn btn-primary">Yadda saxla</button>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Saat</label>
-            <input id="lesson-time" type="text" required placeholder="09:00 - 09:45" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Sinif / Otaq</label>
-            <input id="lesson-room" type="text" required placeholder="8A • Otaq 204" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Fənn və Mövzu</label>
-          <input id="lesson-title" type="text" required placeholder="Məs: Riyaziyyat — Kvadrat tənliklər" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition">
-          Cədvələ Əlavə Et
-        </button>
-      </form>
+        <small class="muted">İpucu: Pinterest-də şəklin üzərinə sağ klik edib "Şəkil ünvanını kopyala" (Copy image address) seçin.</small>
+      </div>
+
+      <div class="photo-preview-wrap">
+        <img id="photo-preview-img" src="images/hero.jpg" alt="Önizləmə" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-reset-family-photo" class="btn btn-outline">↺ İlkin Şəkli Qaytar</button>
+        <button class="btn btn-secondary" data-close="modal-photo">Bağla</button>
+      </div>
     </div>
   </div>
 
-  <!-- Add Student Modal -->
-  <div id="modal-student" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 fade-in">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Yeni Şagird Əlavə Et</h3>
-        <button id="close-student-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="student-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Ad və Soyad</label>
-          <input id="student-name" type="text" required placeholder="Məs: Kənan Məmmədli" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Sinif</label>
-            <input id="student-class" type="text" required placeholder="8A" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Bal (0-100)</label>
-            <input id="student-score" type="number" min="0" max="100" required value="85" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-          </div>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition">
-          Jurnala Əlavə Et
-        </button>
-      </form>
-    </div>
-  </div>
+  <!-- MODAL: YENİ TEST / KSQ YARAT (MAKS 10 SUAL) -->
+  <div id="modal-create-test" class="modal" aria-hidden="true">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close="modal-create-test">&times;</button>
+      <h2>➕ Yeni Test / KSQ Yarat</h2>
+      <p class="muted">Hər testdə maksimum <strong>10 sual</strong> əlavə edə bilərsiniz.</p>
 
-  <!-- Add Resource Modal -->
-  <div id="modal-resource" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 fade-in">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Yeni Metodiki Resurs Paylaş</h3>
-        <button id="close-resource-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="resource-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Resursun Adı</label>
-          <input id="res-title" type="text" required placeholder="Məs: Açıq dərs üçün interaktiv tapşırıqlar" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+      <form id="create-test-form">
+        <div class="form-grid-2">
           <div>
-            <label class="block text-xs font-semibold mb-1">Kateqoriya</label>
-            <select id="res-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-              <option>Dərs İcmalı</option>
-              <option>Test Bankı</option>
-              <option>Təqdimat</option>
-              <option>İnteraktiv Oyun</option>
+            <label class="field-label">Testin adı</label>
+            <input type="text" id="new-test-title" class="text-input" placeholder="Məs: 4-cü sinif KSQ №1" required />
+          </div>
+          <div>
+            <label class="field-label">Sinif səviyyəsi</label>
+            <select id="new-test-grade" class="select-input">
+              <option value="1-4">1–4-cü sinif (Asan)</option>
+              <option value="5-7">5–7-ci sinif (Orta)</option>
+              <option value="8-9">8–9-cu sinif</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Müəllif</label>
-            <input id="res-author" type="text" required placeholder="Məs: Günay müəllimə" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <label class="field-label">Fənn</label>
+            <select id="new-test-subject" class="select-input">
+              <option value="Qarışıq">Qarışıq (Hamısı)</option>
+              <option value="Riyaziyyat">Riyaziyyat</option>
+              <option value="Azərbaycan dili">Azərbaycan dili</option>
+              <option value="Həyat bilgisi">Həyat bilgisi</option>
+              <option value="İngilis dili">İngilis dili</option>
+            </select>
           </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Qısa Təsvir</label>
-          <textarea id="res-desc" rows="2" required placeholder="Material haqqında qısa məlumat..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition">
-          Paylaş
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Create Quiz / KSQ Modal -->
-  <div id="modal-quiz" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-8 fade-in max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Yeni Quiz / KSQ / Sınaq Konstruktoru</h3>
-        <button id="close-quiz-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="quiz-create-form" class="space-y-4">
-        <div class="grid sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1">Testin Adı</label>
-            <input id="q-title" type="text" required placeholder="Məs: KSQ №2 — Riyaziyyat" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <label class="field-label">Vaxt (dəqiqə)</label>
+            <input type="number" id="new-test-duration" class="text-input" value="10" min="1" max="60" required />
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-semibold mb-1">Növü</label>
-              <select id="q-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
-                <option value="KSQ">KSQ</option>
-                <option value="Sınaq">Sınaq</option>
-                <option value="Quiz">Quiz</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">Müddət (dəq)</label>
-              <input id="q-duration" type="number" min="1" max="180" required value="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-            </div>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Fənn və Sinif</label>
-          <input id="q-subject" type="text" required placeholder="Məs: Riyaziyyat • 8A" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
         </div>
 
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">Suallar</span>
-            <button type="button" id="btn-add-question-row" class="px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100 transition">+ Sual Əlavə Et</button>
-          </div>
-          <div id="builder-questions-list" class="space-y-3"></div>
+        <div class="builder-header">
+          <h4>Suallar (<span id="builder-q-count">1</span> / 10)</h4>
+          <button type="button" id="btn-add-question-row" class="btn btn-outline">+ Sual Əlavə Et</button>
         </div>
+        <div id="builder-questions-list" class="builder-questions-list"></div>
 
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition">
-          Testi Yadda Saxla və Yayımla
-        </button>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="modal-create-test">Ləğv et</button>
+          <button type="submit" class="btn btn-primary">💾 Testi Yadda Saxla</button>
+        </div>
       </form>
     </div>
   </div>
+
+  <!-- MODAL: ONLAYN İMTAHAN -->
+  <div id="modal-exam" class="modal" aria-hidden="true">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" id="btn-close-exam">&times;</button>
+      <div id="exam-runner">
+        <div class="exam-top">
+          <div>
+            <span class="badge badge-warm" id="exam-meta-badge">Sinif</span>
+            <h2 id="exam-title">Test Başlığı</h2>
+          </div>
+          <div class="exam-timer" id="exam-timer">10:00</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="exam-progress"></div>
+        </div>
+        <div id="exam-question-area"></div>
+        <div class="exam-footer">
+          <button id="btn-exam-prev" class="btn btn-outline">← Əvvəlki</button>
+          <span id="exam-step-text">Sual 1 / 10</span>
+          <button id="btn-exam-next" class="btn btn-primary">Növbəti →</button>
+          <button id="btn-exam-finish" class="btn btn-gold" style="display:none;">✓ Testi Bitir</button>
+        </div>
+      </div>
+
+      <div id="exam-result" style="display:none;">
+        <div class="result-hero">
+          <div class="result-score" id="result-score-circle">90%</div>
+          <h2 id="result-heading">Əla Nəticə!</h2>
+          <p id="result-summary"></p>
+        </div>
+
+        <div class="save-to-journal-box">
+          <input type="text" id="exam-student-name" class="text-input" placeholder="Şagirdin adını yazın (jurnala köçürmək üçün)" />
+          <button id="btn-save-exam-journal" class="btn btn-secondary">📊 Nəticəni Jurnala Yaz</button>
+        </div>
+
+        <div id="result-review" class="result-review"></div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btn-exam-done">Bağla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>

@@ -1,1046 +1,839 @@
-/* Təhsil İşıqları — Müəllim və Həmkarlar Portalı (script.js) */
-(function () {
-  const STORAGE_KEY = 'tehsil_isiqlari_v2';
+const MAX_QUESTIONS = 10;
 
-  const DAYS = ['Hamısı', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə'];
+const STORAGE_KEYS = {
+  tests: "ti_tests_v2",
+  students: "ti_students_v2",
+  schedule: "ti_schedule_v2",
+  notes: "ti_notes_v2",
+  familyPhoto: "ti_family_photo_v2",
+  score: "ti_score_v2"
+};
 
-  const QUOTES = [
-    { text: '"Müəllim bir şam kimidir — özü əriyərək başqalarının yolunu işıqlandırır."', author: 'Xalq Hikməti' },
-    { text: '"Təhsil dünyanı dəyişdirə biləcəyiniz ən güclü silahdır."', author: 'Nelson Mandela' },
-    { text: '"Yaxşı müəllim ümid oyandırır, təxəyyülü alovlandırır və öyrənmə sevgisi aşılayır."', author: 'Bred Henri' },
-    { text: '"Bir uşağa oxumağı sevdirən müəllim, ona bütün ömürlük bir xəzinə bağışlayır."', author: 'Pedaqoji Hikmət' }
-  ];
-
-  const defaultState = {
-    activeTab: 'home',
-    selectedDay: 'Hamısı',
-    selectedQuizType: 'Hamısı',
-    quoteIndex: 0,
-    votes500M: 1,
-    darkMode: false,
-    lessons: [
-      { id: 'l1', day: 'Bazar ertəsi', time: '08:30 - 09:15', room: '8A • Otaq 204', title: 'Əsas Fənn — Yeni mövzu izahı', done: true },
-      { id: 'l2', day: 'Bazar ertəsi', time: '10:25 - 11:10', room: '9B • Otaq 301', title: 'Qrup işi və praktiki məşğələ', done: false },
-      { id: 'l3', day: 'Çərşənbə axşamı', time: '09:25 - 10:10', room: '7A • Otaq 108', title: 'İnteraktiv tapşırıqlar və müzakirə', done: false },
-      { id: 'l4', day: 'Çərşənbə', time: '11:20 - 12:05', room: '8A • Otaq 204', title: 'Kiçik Summativ Qiymətləndirmə (KSQ)', done: false },
-      { id: 'l5', day: 'Cümə axşamı', time: '08:30 - 09:15', room: '10A • Otaq 305', title: 'Layihə təqdimatları', done: false },
-      { id: 'l6', day: 'Cümə', time: '12:15 - 13:00', room: 'Müəllimlər Otağı', title: 'Metodiki şura və həmkarlarla müzakirə', done: false }
-    ],
-    students: [
-      { id: 's1', name: 'Aysel Məmmədova', cls: '8A', score: 96 },
-      { id: 's2', name: 'Murad Əliyev', cls: '8A', score: 88 },
-      { id: 's3', name: 'Leyla Həsənova', cls: '8A', score: 92 },
-      { id: 's4', name: 'Tural Quliyev', cls: '8A', score: 79 },
-      { id: 's5', name: 'Nərminə Rəhimova', cls: '8A', score: 94 },
-      { id: 's6', name: 'Fərid Kərimov', cls: '8A', score: 84 }
-    ],
-    resources: [
-      { id: 'r1', title: 'Açıq Dərs Üçün İnteraktiv Metodlar', category: 'Dərs İcmalı', author: 'Anam (Baş Müəllim)', desc: 'Şagirdlərin dərsə marağını artıran 10 praktik oyun və sual-cavab texnikası.', likes: 48, liked: false },
-      { id: 'r2', title: 'BSQ Hazırlıq Test Toplusu', category: 'Test Bankı', author: 'Sevinc müəllimə', desc: 'Yeni kurikulum standartlarına uyğun səviyyəli tapşırıqlar və cavab açarı.', likes: 35, liked: false },
-      { id: 'r3', title: 'Vizual Təqdimat Şablonu', category: 'Təqdimat', author: 'Rəşad müəllim', desc: 'Dərs izahını daha aydın və rəngarəng edən slayd nümunələri.', likes: 29, liked: false },
-      { id: 'r4', title: 'Sürətli Zəka Viktorinası', category: 'İnteraktiv Oyun', author: 'Lalə müəllimə', desc: 'Dərsin son 10 dəqiqəsində sinfi canlandıran komanda yarışı.', likes: 41, liked: false }
-    ],
-    announcements: [
-      { id: 'a1', author: 'Direktorluq', time: 'Bu gün, 10:00', text: 'Bütün müəllimlərimizi yeni rəqəmsal portalın istifadəyə verilməsi münasibətilə təbrik edirik!' },
-      { id: 'a2', author: 'Sevinc müəllimə', time: 'Dünən', text: 'Bu portal həqiqətən 500 milyonluq layihədir, əllərinizə sağlıq!' }
-    ],
-    quizzes: [
-      {
-        id: 'qz1',
-        title: 'KSQ №1 — Kvadrat Köklər və Tənliklər',
-        type: 'KSQ',
-        subject: 'Riyaziyyat • 8A',
-        duration: 10,
-        questions: [
-          { q: '√144 + √25 ifadəsinin qiyməti neçədir?', options: ['15', '17', '19', '13'], correct: 1 },
-          { q: 'x² = 49 tənliyinin müsbət kökü hansıdır?', options: ['6', '7', '8', '49'], correct: 1 },
-          { q: 'Kvadratın sahəsi 81 sm² olarsa, tərəfi neçə sm olar?', options: ['7 sm', '8 sm', '9 sm', '10 sm'], correct: 2 },
-          { q: '3x - 12 = 0 tənliyini həll edin:', options: ['x = 2', 'x = 3', 'x = 4', 'x = 6'], correct: 2 }
-        ]
-      },
-      {
-        id: 'qz2',
-        title: 'Ümumi Sınaq — Azərbaycan Dili və Ədəbiyyat',
-        type: 'Sınaq',
-        subject: 'Azərbaycan dili • 8-ci sinif',
-        duration: 15,
-        questions: [
-          { q: 'Hansı sözdə vurğu sonuncu hecaya düşür?', options: ['Bəli', 'Kitab', 'Dünən', 'Ancaq'], correct: 1 },
-          { q: '"Əkinçi" qəzetinin banisi kimdir?', options: ['Mirzə Fətəli Axundzadə', 'Həsən bəy Zərdabi', 'Cəlil Məmmədquluzadə', 'Üzeyir Hacıbəyli'], correct: 1 },
-          { q: 'İsim hansı suallara cavab verir?', options: ['Necə? Nə cür?', 'Kim? Nə? Hara?', 'Nə edir? Nə etdi?', 'Neçə? Nə qədər?'], correct: 1 }
-        ]
-      },
-      {
-        id: 'qz3',
-        title: 'Sürətli Məntiq və Bilik Quizi',
-        type: 'Quiz',
-        subject: 'Ümumi Dünyagörüşü • Bütün siniflər',
-        duration: 5,
-        questions: [
-          { q: 'Azərbaycanın ən hündür zirvəsi hansıdır?', options: ['Şahdağ', 'Bazardüzü', 'Tufandağ', 'Babadağ'], correct: 1 },
-          { q: '1 saat neçə saniyədir?', options: ['1800', '2400', '3600', '6000'], correct: 2 },
-          { q: 'Günəş sistemində Yerə ən yaxın planet hansıdır?', options: ['Mars', 'Venera', 'Yupiter', 'Saturn'], correct: 1 }
-        ]
-      }
-    ],
-    quizResults: [
-      { id: 'qr1', student: 'Aysel Məmmədova', quizTitle: 'KSQ №1 — Kvadrat Köklər və Tənliklər', correct: '4/4', score: 100, date: 'Bu gün' }
+const DEFAULT_TESTS = [
+  {
+    id: "t1",
+    title: "1–4-cü sinif: Asan Riyaziyyat KSQ",
+    grade: "1-4",
+    subject: "Riyaziyyat",
+    duration: 8,
+    questions: [
+      { q: "14 + 15 neçədir?", opts: ["28", "29", "30", "27"], ans: 1 },
+      { q: "40 - 16 neçədir?", opts: ["24", "26", "34", "22"], ans: 0 },
+      { q: "4 × 5 neçədir?", opts: ["15", "25", "20", "18"], ans: 2 },
+      { q: "24 ÷ 4 neçədir?", opts: ["5", "6", "7", "8"], ans: 1 },
+      { q: "1 saat neçə dəqiqədir?", opts: ["30", "45", "60", "100"], ans: 2 },
+      { q: "Kvadratın neçə tərəfi var?", opts: ["3", "4", "5", "6"], ans: 1 },
+      { q: "100-dən əvvəl gələn ədəd hansıdır?", opts: ["98", "99", "101", "90"], ans: 1 },
+      { q: "3 × 7 neçədir?", opts: ["21", "24", "18", "27"], ans: 0 }
     ]
+  },
+  {
+    id: "t2",
+    title: "1–4-cü sinif: Qarışıq Bilik Yarışı",
+    grade: "1-4",
+    subject: "Qarışıq",
+    duration: 10,
+    questions: [
+      { q: "[Riyaziyyat] 25 + 25 neçədir?", opts: ["40", "45", "50", "55"], ans: 2 },
+      { q: "[Az. dili] Azərbaycan əlifbasında neçə hərf var?", opts: ["28", "30", "32", "34"], ans: 2 },
+      { q: "[Həyat bilgisi] İlin neçə fəsli var?", opts: ["2", "3", "4", "5"], ans: 2 },
+      { q: "[İngilis dili] 'Alma' sözünün tərcüməsi nədir?", opts: ["Banana", "Apple", "Pear", "Orange"], ans: 1 },
+      { q: "[Riyaziyyat] 18 ÷ 3 neçədir?", opts: ["5", "6", "7", "4"], ans: 1 },
+      { q: "[Az. dili] 'Kitab' sözündə neçə heca var?", opts: ["1", "2", "3", "4"], ans: 1 },
+      { q: "[Həyat bilgisi] İşıqforun hansı rəngi 'dayan' deməkdir?", opts: ["Yaşıl", "Sarı", "Qırmızı", "Mavi"], ans: 2 },
+      { q: "[İngilis dili] 'Red' hansı rəngdir?", opts: ["Mavi", "Qırmızı", "Sarı", "Yaşıl"], ans: 1 },
+      { q: "[Riyaziyyat] 50 - 20 neçədir?", opts: ["20", "25", "30", "35"], ans: 2 },
+      { q: "[Məntiq] 2, 4, 6, 8, ... növbəti ədəd hansıdır?", opts: ["9", "10", "11", "12"], ans: 1 }
+    ]
+  },
+  {
+    id: "t3",
+    title: "5–7-ci sinif: Orta Riyaziyyat Quiz",
+    grade: "5-7",
+    subject: "Riyaziyyat",
+    duration: 10,
+    questions: [
+      { q: "2x = 14 olduqda x neçədir?", opts: ["5", "6", "7", "8"], ans: 2 },
+      { q: "100-ün 25%-i neçədir?", opts: ["20", "25", "30", "50"], ans: 1 },
+      { q: "1/2 + 1/2 cəmi neçədir?", opts: ["1/4", "1", "2", "1/2"], ans: 1 },
+      { q: "Tərəfləri 4 sm və 6 sm olan düzbucaqlının perimetri?", opts: ["10 sm", "20 sm", "24 sm", "16 sm"], ans: 1 },
+      { q: "6² (6-nın kvadratı) neçədir?", opts: ["12", "18", "36", "42"], ans: 2 },
+      { q: "120-nin yarısı neçədir?", opts: ["50", "60", "70", "40"], ans: 1 },
+      { q: "x + 9 = 20 tənliyində x neçədir?", opts: ["9", "10", "11", "12"], ans: 2 },
+      { q: "Tərəfi 5 sm olan kvadratın sahəsi neçə sm²-dir?", opts: ["10", "20", "25", "30"], ans: 2 }
+    ]
+  },
+  {
+    id: "t4",
+    title: "5–7-ci sinif: Qarışıq Ümumi Sınaq",
+    grade: "5-7",
+    subject: "Qarışıq",
+    duration: 12,
+    questions: [
+      { q: "[Riyaziyyat] 15 × 4 neçədir?", opts: ["45", "50", "60", "75"], ans: 2 },
+      { q: "[Az. dili] 'Gözəl' sözünün antonimi hansıdır?", opts: ["Qəşəng", "Çirkin", "Yaxşı", "Təmiz"], ans: 1 },
+      { q: "[İngilis dili] 'Book' sözünün mənası nədir?", opts: ["Qələm", "Dəftər", "Kitab", "Məktəb"], ans: 2 },
+      { q: "[Həyat bilgisi] Suyun donma temperaturu neçə dərəcədir?", opts: ["0°C", "10°C", "50°C", "100°C"], ans: 0 },
+      { q: "[Riyaziyyat] 3/4 kəsri faizlə neçədir?", opts: ["50%", "60%", "75%", "80%"], ans: 2 },
+      { q: "[Az. dili] İsim hansı suallara cavab verir?", opts: ["Necə?", "Kim? Nə? Hara?", "Nə edir?", "Neçə?"], ans: 1 },
+      { q: "[İngilis dili] 'Yesterday' nə deməkdir?", opts: ["Sabah", "Bu gün", "Dünən", "İndi"], ans: 2 },
+      { q: "[Məntiq] 5, 10, 15, 20, ... növbəti ədəd?", opts: ["22", "24", "25", "30"], ans: 2 },
+      { q: "[Riyaziyyat] 200-ün 10%-i neçədir?", opts: ["10", "20", "30", "40"], ans: 1 },
+      { q: "[Az. dili] 'Vətən' sözü hansı nitq hissəsidir?", opts: ["Sifət", "Feil", "İsim", "Say"], ans: 2 }
+    ]
+  },
+  {
+    id: "t5",
+    title: "8–9-cu sinif: Qarışıq Sınaq İmtahanı",
+    grade: "8-9",
+    subject: "Qarışıq",
+    duration: 12,
+    questions: [
+      { q: "[Riyaziyyat] x² = 49 (x > 0) olduqda x neçədir?", opts: ["5", "6", "7", "8"], ans: 2 },
+      { q: "[Riyaziyyat] Üçbucağın daxili bucaqlarının cəmi neçə dərəcədir?", opts: ["90°", "180°", "270°", "360°"], ans: 1 },
+      { q: "[Az. dili] Cümlənin baş üzvləri hansılardır?", opts: ["Təyin və tamamlıq", "Mübtəda və xəbər", "Zərflik və təyin", "Yalnız xəbər"], ans: 1 },
+      { q: "[İngilis dili] 'Always' sözünün tərcüməsi?", opts: ["Heç vaxt", "Bəzən", "Həmişə", "Tez-tez"], ans: 2 },
+      { q: "[Riyaziyyat] 3x - 6 = 9 tənliyini həll edin:", opts: ["x = 3", "x = 4", "x = 5", "x = 6"], ans: 2 },
+      { q: "[Həyat bilgisi / Təbiət] Atmosferdə ən çox hansı qaz var?", opts: ["Oksigen", "Azot", "Karbon", "Hidrogen"], ans: 1 },
+      { q: "[Az. dili] 'Sürətli' sözünün sinonimi hansıdır?", opts: ["Yavaş", "Cəld", "Ağır", "Sakit"], ans: 1 },
+      { q: "[İngilis dili] 'She ___ a teacher.' düzgün forma?", opts: ["am", "is", "are", "be"], ans: 1 },
+      { q: "[Riyaziyyat] √81 neçədir?", opts: ["7", "8", "9", "10"], ans: 2 },
+      { q: "[Məntiq] 1, 3, 9, 27, ... növbəti ədəd?", opts: ["54", "72", "81", "90"], ans: 2 }
+    ]
+  }
+];
+
+const DEFAULT_STUDENTS = [
+  { id: 1, name: "Aylin Məmmədova", cls: "4A", score: 95 },
+  { id: 2, name: "Murad Əliyev", cls: "4A", score: 88 },
+  { id: 3, name: "Zəhra Həsənova", cls: "5B", score: 92 },
+  { id: 4, name: "Kənan Quliyev", cls: "5B", score: 79 },
+  { id: 5, name: "Nərmin Rəhimova", cls: "6A", score: 98 },
+  { id: 6, name: "Emil Babayev", cls: "6A", score: 84 }
+];
+
+const DEFAULT_SCHEDULE = [
+  { id: 1, day: "Bazar ertəsi", time: "08:30", subject: "Riyaziyyat", cls: "4A" },
+  { id: 2, day: "Bazar ertəsi", time: "09:30", subject: "Azərbaycan dili", cls: "5B" },
+  { id: 3, day: "Çərşənbə axşamı", time: "10:30", subject: "Həyat bilgisi", cls: "4A" },
+  { id: 4, day: "Çərşənbə", time: "09:00", subject: "Riyaziyyat (KSQ)", cls: "6A" },
+  { id: 5, day: "Cümə axşamı", time: "11:15", subject: "İngilis dili", cls: "5B" },
+  { id: 6, day: "Cümə", time: "08:30", subject: "Qarışıq Sınaq", cls: "4A" }
+];
+
+const DEFAULT_NOTES = [
+  { id: 1, author: "Günel Müəllimə", text: "Cümə günü 4A sinfində asan KSQ keçiriləcək." },
+  { id: 2, author: "Rəşad Müəllim", text: "Yeni qarışıq testlər əlavə olundu, uğurlar!" }
+];
+
+const loadData = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : structuredClone(fallback);
+  } catch {
+    return structuredClone(fallback);
+  }
+};
+
+const saveData = (key, val) => {
+  localStorage.setItem(key, JSON.stringify(val));
+};
+
+let state = {
+  tests: loadData(STORAGE_KEYS.tests, DEFAULT_TESTS),
+  students: loadData(STORAGE_KEYS.students, DEFAULT_STUDENTS),
+  schedule: loadData(STORAGE_KEYS.schedule, DEFAULT_SCHEDULE),
+  notes: loadData(STORAGE_KEYS.notes, DEFAULT_NOTES),
+  familyPhoto: localStorage.getItem(STORAGE_KEYS.familyPhoto) || "images/hero.jpg",
+  scoreM: Number(localStorage.getItem(STORAGE_KEYS.score) || 500),
+  gradeFilter: "all",
+  subjectFilter: "all"
+};
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch {}
+}
+
+function launchConfetti() {
+  const canvas = $("confetti-canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ["#2563eb", "#0f766e", "#f59e0b", "#ec4899", "#10b981"];
+  const pieces = Array.from({ length: 110 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    r: 5 + Math.random() * 6,
+    c: colors[Math.floor(Math.random() * colors.length)],
+    vy: 2.5 + Math.random() * 4,
+    vx: (Math.random() - 0.5) * 3
+  }));
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach((p) => {
+      p.y += p.vy;
+      p.x += p.vx;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, p.r, p.r * 0.7);
+    });
+    if (++frame < 120) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  tick();
+}
+
+function switchSection(sec) {
+  document.querySelectorAll(".page-section").forEach((s) => s.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+  $(`sec-${sec}`)?.classList.add("active");
+  document.querySelector(`.nav-btn[data-section="${sec}"]`)?.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openModal(id) {
+  $(id)?.classList.add("open");
+}
+
+function closeModal(id) {
+  $(id)?.classList.remove("open");
+}
+
+/* --- AİLƏ ŞƏKLİ (PINTEREST / FAYL) --- */
+function applyFamilyPhoto(src) {
+  state.familyPhoto = src;
+  ["family-hero-img", "surprise-family-img", "photo-preview-img"].forEach((id) => {
+    const el = $(id);
+    if (el) el.src = src;
+  });
+  try {
+    localStorage.setItem(STORAGE_KEYS.familyPhoto, src);
+  } catch {
+    showToast("Şəkil ölçüsü böyükdür, kiçik şəkil seçin.");
+  }
+}
+
+function compressAndSaveImage(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 1100;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+      applyFamilyPhoto(dataUrl);
+      showToast("Pinterest / cihaz şəkli uğurla yeniləndi!");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* --- TEST & KSQ --- */
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function renderTests() {
+  const grid = $("tests-grid");
+  const filtered = state.tests.filter((t) => {
+    const gOk = state.gradeFilter === "all" || t.grade === state.gradeFilter;
+    const sOk = state.subjectFilter === "all" || t.subject === state.subjectFilter;
+    return gOk && sOk;
+  });
+
+  $("stat-test-count").textContent = state.tests.length;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="card"><p class="muted">Bu filtrə uyğun test tapılmadı. Yeni test yarada bilərsiniz!</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (t) => `
+    <article class="test-card">
+      <div>
+        <div class="test-badges">
+          <span class="badge badge-blue">${t.grade}-ci sinif</span>
+          <span class="badge badge-green">${t.subject}</span>
+        </div>
+        <h3>${t.title}</h3>
+        <p class="test-meta">📌 ${Math.min(t.questions.length, MAX_QUESTIONS)} sual &nbsp;•&nbsp; ⏱️ ${t.duration} dəq</p>
+      </div>
+      <div class="test-actions">
+        <button class="btn btn-primary" onclick="startExam('${t.id}')">▶ Onlayn Başlat</button>
+        <button class="btn-danger-sm" onclick="deleteTest('${t.id}')">Sil</button>
+      </div>
+    </article>`
+    )
+    .join("");
+}
+
+window.deleteTest = function (id) {
+  state.tests = state.tests.filter((t) => t.id !== id);
+  saveData(STORAGE_KEYS.tests, state.tests);
+  renderTests();
+  showToast("Test silindi.");
+};
+
+/* --- YENİ TEST YARAT (MAKS 10 SUAL) --- */
+let builderCount = 0;
+
+function updateBuilderCounter() {
+  const count = $("builder-questions-list").children.length;
+  $("builder-q-count").textContent = count;
+  $("btn-add-question-row").disabled = count >= MAX_QUESTIONS;
+}
+
+function addBuilderQuestionRow() {
+  const list = $("builder-questions-list");
+  if (list.children.length >= MAX_QUESTIONS) {
+    showToast("Maksimum 10 sual əlavə etmək olar!");
+    return;
+  }
+  const idx = ++builderCount;
+  const div = document.createElement("div");
+  div.className = "builder-q-card";
+  div.innerHTML = `
+    <div class="builder-q-top">
+      <strong>Sual</strong>
+      <button type="button" class="btn-danger-sm" onclick="this.closest('.builder-q-card').remove(); updateBuilderCounter();">Sil</button>
+    </div>
+    <input type="text" class="text-input q-text" placeholder="Sualın mətnini yazın..." required style="width:100%;" />
+    <div class="builder-options">
+      <input type="text" class="text-input q-opt" placeholder="Variant A" required />
+      <input type="text" class="text-input q-opt" placeholder="Variant B" required />
+      <input type="text" class="text-input q-opt" placeholder="Variant C" required />
+      <input type="text" class="text-input q-opt" placeholder="Variant D" required />
+    </div>
+    <div style="margin-top:8px;">
+      <label class="field-label">Düzgün cavab:</label>
+      <select class="select-input q-ans">
+        <option value="0">Variant A</option>
+        <option value="1">Variant B</option>
+        <option value="2">Variant C</option>
+        <option value="3">Variant D</option>
+      </select>
+    </div>
+  `;
+  list.appendChild(div);
+  updateBuilderCounter();
+}
+
+/* --- ONLAYN İMTAHAN --- */
+let examSession = null;
+
+function launchExamObject(testObj) {
+  const shouldShuffle = $("chk-shuffle-questions").checked;
+  let qs = testObj.questions.slice(0, MAX_QUESTIONS);
+  if (shouldShuffle) qs = shuffleArray(qs);
+
+  examSession = {
+    title: testObj.title,
+    grade: testObj.grade,
+    subject: testObj.subject,
+    questions: qs,
+    answers: new Array(qs.length).fill(null),
+    index: 0,
+    secondsLeft: testObj.duration * 60,
+    timerId: null
   };
 
-  let state = loadState();
-  let studentsChartInstance = null;
-  let timerInterval = null;
-  let timerSeconds = 15 * 60;
-  let runnerState = {
-    quiz: null,
-    studentName: '',
-    currentIdx: 0,
-    answers: [],
-    timerId: null,
-    secondsLeft: 0,
-    lastScore: 0
+  $("exam-runner").style.display = "block";
+  $("exam-result").style.display = "none";
+  $("exam-title").textContent = testObj.title;
+  $("exam-meta-badge").textContent = `${testObj.grade}-ci sinif • ${testObj.subject}`;
+  renderExamStep();
+  startExamTimer();
+  openModal("modal-exam");
+}
+
+window.startExam = function (id) {
+  const found = state.tests.find((t) => t.id === id);
+  if (found) launchExamObject(found);
+};
+
+function startMixedRandomExam() {
+  const pool = [];
+  state.tests.forEach((t) => {
+    if (state.gradeFilter === "all" || t.grade === state.gradeFilter) {
+      t.questions.forEach((q) => pool.push(q));
+    }
+  });
+  const selected = shuffleArray(pool).slice(0, MAX_QUESTIONS);
+  if (!selected.length) {
+    showToast("Sual tapılmadı.");
+    return;
+  }
+  launchExamObject({
+    title: "🎲 Qarışıq Sınaq (Bütün Fənlər)",
+    grade: state.gradeFilter === "all" ? "1–9" : state.gradeFilter,
+    subject: "Qarışıq",
+    duration: 10,
+    questions: selected
+  });
+}
+
+function startExamTimer() {
+  clearInterval(examSession.timerId);
+  const updateClock = () => {
+    const m = String(Math.floor(examSession.secondsLeft / 60)).padStart(2, "0");
+    const s = String(examSession.secondsLeft % 60).padStart(2, "0");
+    $("exam-timer").textContent = `${m}:${s}`;
   };
-
-  /* -------------------- STORAGE & HELPERS -------------------- */
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        return Object.assign({}, JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
-      }
-    } catch (e) {}
-    return JSON.parse(JSON.stringify(defaultState));
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  function showToast(msg) {
-    const container = document.getElementById('toast-container');
-    const toast = document.createElement('div');
-    toast.className = 'pointer-events-auto px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2 fade-in';
-    toast.textContent = msg;
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
-  }
-
-  function fireConfetti() {
-    if (typeof confetti === 'function') {
-      confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
+  updateClock();
+  examSession.timerId = setInterval(() => {
+    examSession.secondsLeft--;
+    updateClock();
+    if (examSession.secondsLeft <= 0) {
+      finishExam();
     }
-  }
+  }, 1000);
+}
 
-  function playBeep() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.5);
-    } catch (e) {}
-  }
+function renderExamStep() {
+  const { questions, index, answers } = examSession;
+  const q = questions[index];
+  $("exam-progress").style.width = `${((index + 1) / questions.length) * 100}%`;
+  $("exam-step-text").textContent = `Sual ${index + 1} / ${questions.length}`;
 
-  function applyTheme() {
-    document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
-    if (studentsChartInstance) renderChart();
-  }
+  $("exam-question-area").innerHTML = `
+    <div class="exam-q-title">${index + 1}. ${q.q}</div>
+    <div class="exam-options">
+      ${q.opts
+        .map(
+          (opt, i) => `
+        <button type="button" class="option-btn ${answers[index] === i ? "selected" : ""}" onclick="selectExamOpt(${i})">
+          ${String.fromCharCode(65 + i)}) ${opt}
+        </button>`
+        )
+        .join("")}
+    </div>
+  `;
 
-  function setGreeting() {
-    const hour = new Date().getHours();
-    let text = 'Xoş Gəlmisiniz, Əziz Müəllimə!';
-    if (hour >= 5 && hour < 12) text = 'Sabahınız Xeyir, Əziz Müəllimə!';
-    else if (hour >= 12 && hour < 18) text = 'Günortanız Xeyir, Əziz Müəllimə!';
-    else text = 'Axşamınız Xeyir, Əziz Müəllimə!';
-    document.getElementById('greeting-title').textContent = text;
-  }
+  $("btn-exam-prev").disabled = index === 0;
+  const isLast = index === questions.length - 1;
+  $("btn-exam-next").style.display = isLast ? "none" : "inline-flex";
+  $("btn-exam-finish").style.display = isLast ? "inline-flex" : "none";
+}
 
-  /* -------------------- NAVIGATION -------------------- */
-  function switchTab(tabId) {
-    state.activeTab = tabId;
-    saveState();
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-    const activePanel = document.getElementById('tab-' + tabId);
-    if (activePanel) activePanel.classList.remove('hidden');
+window.selectExamOpt = function (optIndex) {
+  examSession.answers[examSession.index] = optIndex;
+  renderExamStep();
+};
 
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      const isTarget = btn.getAttribute('data-tab') === tabId;
-      btn.classList.toggle('bg-white', isTarget);
-      btn.classList.toggle('dark:bg-slate-900', isTarget);
-      btn.classList.toggle('text-brand-700', isTarget);
-      btn.classList.toggle('dark:text-brand-400', isTarget);
-      btn.classList.toggle('shadow-sm', isTarget);
-      btn.classList.toggle('text-slate-600', !isTarget);
-      btn.classList.toggle('dark:text-slate-300', !isTarget);
-    });
+function finishExam() {
+  clearInterval(examSession.timerId);
+  playBeep();
+  const { questions, answers } = examSession;
+  let correct = 0;
+  const reviewHtml = questions
+    .map((q, i) => {
+      const ok = answers[i] === q.ans;
+      if (ok) correct++;
+      return `<div class="review-item ${ok ? "ok" : "bad"}">
+        <strong>${i + 1}. ${q.q}</strong><br/>
+        Sizin cavab: ${answers[i] !== null ? q.opts[answers[i]] : "Boş"} • Düzgün: <b>${q.opts[q.ans]}</b>
+      </div>`;
+    })
+    .join("");
 
-    document.getElementById('mobile-nav').classList.add('hidden');
-    if (tabId === 'students') renderChart();
-  }
+  const pct = Math.round((correct / questions.length) * 100);
+  examSession.lastScore = pct;
+  $("result-score-circle").textContent = `${pct}%`;
+  $("result-heading").textContent = pct >= 70 ? "Əla Nəticə! 🎉" : "Yaxşı cəhd! 💪";
+  $("result-summary").textContent = `${questions.length} sualdan ${correct} düzgün cavab.`;
+  $("result-review").innerHTML = reviewHtml;
+  $("exam-runner").style.display = "none";
+  $("exam-result").style.display = "block";
+  if (pct >= 70) launchConfetti();
+}
 
-  function updateKPIs() {
-    document.getElementById('kpi-lessons').textContent = state.lessons.length;
-    const avg = state.students.length
-      ? Math.round(state.students.reduce((s, x) => s + Number(x.score), 0) / state.students.length)
-      : 0;
-    document.getElementById('kpi-avg').textContent = avg + '%';
-    document.getElementById('kpi-resources').textContent = state.resources.length;
-    document.getElementById('kpi-quizzes').textContent = state.quizzes.length;
-    document.getElementById('kpi-500m').textContent = '500M × ' + state.votes500M;
-  }
-
-  function renderQuote() {
-    const q = QUOTES[state.quoteIndex % QUOTES.length];
-    document.getElementById('daily-quote-text').textContent = q.text;
-    document.getElementById('daily-quote-author').textContent = '— ' + q.author;
-  }
-
-  /* -------------------- SCHEDULE -------------------- */
-  function renderDayFilters() {
-    const container = document.getElementById('day-filters');
-    container.innerHTML = '';
-    DAYS.forEach(day => {
-      const btn = document.createElement('button');
-      const active = state.selectedDay === day;
-      btn.className = active
-        ? 'px-3.5 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-bold shadow-sm transition'
-        : 'px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition';
-      btn.textContent = day;
-      btn.addEventListener('click', () => {
-        state.selectedDay = day;
-        saveState();
-        renderDayFilters();
-        renderLessons();
-      });
-      container.appendChild(btn);
-    });
-  }
-
-  function renderLessons() {
-    const list = document.getElementById('lessons-list');
-    const filtered = state.selectedDay === 'Hamısı'
-      ? state.lessons
-      : state.lessons.filter(l => l.day === state.selectedDay);
-
-    if (!filtered.length) {
-      list.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 dark:text-slate-400 text-sm">Bu gün üçün planlaşdırılmış dərs yoxdur.</div>';
-      return;
-    }
-
-    list.innerHTML = '';
-    filtered.forEach(lesson => {
-      const card = document.createElement('div');
-      card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 transition ' + (lesson.done ? 'opacity-75' : '');
-      card.innerHTML = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-brand-700 dark:text-brand-400 text-xs font-bold">${lesson.day}</span>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${lesson.time}</span>
-          </div>
-          <h4 class="font-bold text-slate-900 dark:text-white ${lesson.done ? 'line-through' : ''}">${lesson.title}</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${lesson.room}
-          </p>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button class="toggle-lesson text-xs font-bold flex items-center gap-1.5 ${lesson.done ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-300 hover:text-brand-700'}">
-            <i data-lucide="${lesson.done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
-            ${lesson.done ? 'Keçildi' : 'Tamamla'}
-          </button>
-          <button class="delete-lesson text-xs font-semibold text-rose-500 hover:text-rose-600 flex items-center gap-1">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Sil
-          </button>
-        </div>
-      `;
-      card.querySelector('.toggle-lesson').addEventListener('click', () => {
-        lesson.done = !lesson.done;
-        saveState();
-        renderLessons();
-        showToast(lesson.done ? 'Dərs tamamlandı kimi qeyd edildi!' : 'Dərs yenidən aktiv edildi.');
-      });
-      card.querySelector('.delete-lesson').addEventListener('click', () => {
-        state.lessons = state.lessons.filter(x => x.id !== lesson.id);
-        saveState();
-        updateKPIs();
-        renderLessons();
-        showToast('Dərs cədvəldən silindi.');
-      });
-      list.appendChild(card);
-    });
-    if (window.lucide) lucide.createIcons();
-  }
-
-  /* -------------------- STUDENTS & CHART -------------------- */
-  function getBadge(score) {
-    if (score >= 90) return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Əla</span>';
-    if (score >= 75) return '<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-xs font-bold">Yaxşı</span>';
-    return '<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold">Kafi</span>';
-  }
-
-  function renderStudents() {
-    const tbody = document.getElementById('students-tbody');
-    const q = (document.getElementById('student-search').value || '').toLowerCase();
-    const filtered = state.students.filter(s => s.name.toLowerCase().includes(q) || s.cls.toLowerCase().includes(q));
-    tbody.innerHTML = '';
-
-    filtered.forEach(student => {
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition';
-      tr.innerHTML = `
-        <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white">${student.name}</td>
-        <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${student.cls}</td>
-        <td class="px-4 py-3">
-          <input type="number" min="0" max="100" value="${student.score}" class="score-input w-16 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-center" />
-        </td>
-        <td class="px-4 py-3 badge-cell">${getBadge(student.score)}</td>
-        <td class="px-4 py-3 text-right">
-          <button class="delete-student text-rose-500 hover:text-rose-600 text-xs font-semibold">Sil</button>
-        </td>
-      `;
-      const input = tr.querySelector('.score-input');
-      input.addEventListener('change', () => {
-        const val = Math.max(0, Math.min(100, Number(input.value) || 0));
-        input.value = val;
-        student.score = val;
-        tr.querySelector('.badge-cell').innerHTML = getBadge(val);
-        saveState();
-        updateKPIs();
-        renderChart();
-        showToast(student.name + ' üçün bal yeniləndi: ' + val);
-      });
-      tr.querySelector('.delete-student').addEventListener('click', () => {
-        state.students = state.students.filter(x => x.id !== student.id);
-        saveState();
-        updateKPIs();
-        renderStudents();
-        renderChart();
-        showToast('Şagird siyahıdan çıxarıldı.');
-      });
-      tbody.appendChild(tr);
-    });
-  }
-
-  function renderChart() {
-    const canvas = document.getElementById('studentsChart');
-    if (!canvas || typeof Chart === 'undefined') return;
-    const ctx = canvas.getContext('2d');
-    if (studentsChartInstance) studentsChartInstance.destroy();
-
-    const isDark = state.darkMode;
-    const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)';
-    const textColor = isDark ? '#cbd5e1' : '#475569';
-
-    studentsChartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: state.students.map(s => s.name.split(' ')[0]),
-        datasets: [{
-          label: 'Bal',
-          data: state.students.map(s => s.score),
-          backgroundColor: 'rgba(13, 148, 136, 0.85)',
-          borderRadius: 8,
-          borderSkipped: false
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: textColor } },
-          x: { grid: { display: false }, ticks: { color: textColor } }
+/* --- CƏDVƏL --- */
+function renderSchedule() {
+  const days = ["Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə"];
+  $("schedule-grid").innerHTML = days
+    .map((day) => {
+      const items = state.schedule.filter((s) => s.day === day);
+      return `<div class="day-col">
+        <h3>${day}</h3>
+        ${
+          items.length
+            ? items
+                .map(
+                  (i) => `<div class="lesson-item">
+                <div><strong>${i.subject}</strong><small>${i.time} • ${i.cls}</small></div>
+                <button class="btn-danger-sm" onclick="deleteLesson(${i.id})">×</button>
+              </div>`
+                )
+                .join("")
+            : `<p class="muted">Dərs yoxdur</p>`
         }
-      }
-    });
-  }
+      </div>`;
+    })
+    .join("");
+}
 
-  /* -------------------- QUIZ, KSQ & TEST RUNNER -------------------- */
-  function renderQuizTypeFilters() {
-    const container = document.getElementById('quiz-type-filters');
-    const types = ['Hamısı', 'KSQ', 'Sınaq', 'Quiz'];
-    container.innerHTML = '';
-    types.forEach(t => {
-      const btn = document.createElement('button');
-      const active = (state.selectedQuizType || 'Hamısı') === t;
-      btn.className = active
-        ? 'px-3.5 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-bold shadow-sm transition'
-        : 'px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition';
-      btn.textContent = t;
-      btn.addEventListener('click', () => {
-        state.selectedQuizType = t;
-        saveState();
-        renderQuizTypeFilters();
-        renderQuizzes();
-      });
-      container.appendChild(btn);
-    });
-  }
+window.deleteLesson = function (id) {
+  state.schedule = state.schedule.filter((s) => s.id !== id);
+  saveData(STORAGE_KEYS.schedule, state.schedule);
+  renderSchedule();
+};
 
-  function renderQuizzes() {
-    const list = document.getElementById('quizzes-list');
-    const filter = state.selectedQuizType || 'Hamısı';
-    const filtered = filter === 'Hamısı' ? state.quizzes : state.quizzes.filter(q => q.type === filter);
+/* --- JURNAL --- */
+function gradeLabel(score) {
+  if (score >= 90) return "5 (Əla)";
+  if (score >= 75) return "4 (Yaxşı)";
+  if (score >= 50) return "3 (Kafi)";
+  return "2 (Qeyri-kafi)";
+}
 
-    list.innerHTML = '';
-    if (!filtered.length) {
-      list.innerHTML = '<div class="col-span-full text-center py-8 text-slate-500 text-sm">Bu kateqoriyada test tapılmadı.</div>';
-      return;
-    }
+function renderJournal() {
+  $("stat-student-count").textContent = state.students.length;
+  $("journal-tbody").innerHTML = state.students
+    .map(
+      (s) => `<tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.cls}</td>
+      <td><input type="number" class="score-input-sm" min="0" max="100" value="${s.score}" onchange="updateStudentScore(${s.id}, this.value)" /></td>
+      <td>${gradeLabel(s.score)}</td>
+      <td><button class="btn-danger-sm" onclick="deleteStudent(${s.id})">Sil</button></td>
+    </tr>`
+    )
+    .join("");
 
-    filtered.forEach(quiz => {
-      const badgeCls = quiz.type === 'KSQ'
-        ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
-        : quiz.type === 'Sınaq'
-          ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
-          : 'bg-teal-100 dark:bg-teal-950/60 text-brand-700 dark:text-brand-300';
+  $("journal-chart").innerHTML = state.students
+    .map(
+      (s) => `<div>
+      <div class="bar-row-top"><span>${s.name}</span><span>${s.score} bal</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${s.score}%"></div></div>
+    </div>`
+    )
+    .join("");
+}
 
-      const card = document.createElement('div');
-      card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4';
-      card.innerHTML = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeCls}">${quiz.type}</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">${quiz.questions.length} sual • ${quiz.duration} dəq</span>
-          </div>
-          <h4 class="font-bold text-slate-900 dark:text-white leading-snug">${quiz.title}</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${quiz.subject}</p>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button class="start-quiz-btn flex-1 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
-            <i data-lucide="play" class="w-3.5 h-3.5"></i> Onlayn Başlat
-          </button>
-          <button class="delete-quiz-btn p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Testi sil">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
-        </div>
-      `;
-      card.querySelector('.start-quiz-btn').addEventListener('click', () => openQuizRunner(quiz));
-      card.querySelector('.delete-quiz-btn').addEventListener('click', () => {
-        state.quizzes = state.quizzes.filter(x => x.id !== quiz.id);
-        saveState();
-        updateKPIs();
-        renderQuizzes();
-        showToast('Test siyahıdan silindi.');
-      });
-      list.appendChild(card);
-    });
-    if (window.lucide) lucide.createIcons();
-  }
+window.updateStudentScore = function (id, val) {
+  const s = state.students.find((x) => x.id === id);
+  if (!s) return;
+  s.score = Math.max(0, Math.min(100, Number(val) || 0));
+  saveData(STORAGE_KEYS.students, state.students);
+  renderJournal();
+};
 
-  function renderQuizResults() {
-    const tbody = document.getElementById('quiz-results-tbody');
-    document.getElementById('quiz-results-count').textContent = state.quizResults.length + ' nəticə';
-    tbody.innerHTML = '';
-    state.quizResults.forEach(r => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="px-4 py-3 font-semibold text-slate-900 dark:text-white">${r.student}</td>
-        <td class="px-4 py-3 text-slate-600 dark:text-slate-300">${r.quizTitle}</td>
-        <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${r.correct}</td>
-        <td class="px-4 py-3">${getBadge(r.score)} <span class="ml-1 font-bold">${r.score}%</span></td>
-        <td class="px-4 py-3 text-xs text-slate-400">${r.date}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
+window.deleteStudent = function (id) {
+  state.students = state.students.filter((x) => x.id !== id);
+  saveData(STORAGE_KEYS.students, state.students);
+  renderJournal();
+};
 
-  function openQuizRunner(quiz) {
-    if (!quiz.questions || !quiz.questions.length) {
-      showToast('Bu testdə hələ sual yoxdur.');
-      return;
-    }
-    clearInterval(runnerState.timerId);
-    runnerState.quiz = quiz;
-    runnerState.currentIdx = 0;
-    runnerState.answers = new Array(quiz.questions.length).fill(null);
+function exportJournalCSV() {
+  const rows = [["Şagird", "Sinif", "Bal", "Qiymət"], ...state.students.map((s) => [s.name, s.cls, s.score, gradeLabel(s.score)])];
+  const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sagird_jurnali.csv";
+  a.click();
+}
 
-    document.getElementById('quiz-runner-panel').classList.remove('hidden');
-    document.getElementById('runner-intro').classList.remove('hidden');
-    document.getElementById('runner-active').classList.add('hidden');
-    document.getElementById('runner-result').classList.add('hidden');
+/* --- ALƏTLƏR & QEYDLƏR --- */
+let timerSecs = 300;
+let timerInterval = null;
 
-    document.getElementById('runner-badge').textContent = quiz.type;
-    document.getElementById('runner-title').textContent = quiz.title;
-    document.getElementById('runner-meta').textContent = `${quiz.subject} • ${quiz.questions.length} sual • ${quiz.duration} dəqiqə`;
-    document.getElementById('runner-student-name').value = '';
+function renderTimer() {
+  const m = String(Math.floor(timerSecs / 60)).padStart(2, "0");
+  const s = String(timerSecs % 60).padStart(2, "0");
+  $("timer-display").textContent = `${m}:${s}`;
+}
 
-    const quickBox = document.getElementById('runner-quick-students');
-    quickBox.innerHTML = '';
-    state.students.slice(0, 6).forEach(st => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 dark:hover:bg-brand-900 text-xs font-semibold text-slate-700 dark:text-slate-200 transition';
-      chip.textContent = st.name;
-      chip.addEventListener('click', () => {
-        document.getElementById('runner-student-name').value = st.name;
-      });
-      quickBox.appendChild(chip);
-    });
+function renderNotes() {
+  $("notes-list").innerHTML = state.notes
+    .map(
+      (n) => `<div class="note-item">
+      <div><strong>${n.author}:</strong> ${n.text}</div>
+      <button class="btn-danger-sm" onclick="deleteNote(${n.id})">×</button>
+    </div>`
+    )
+    .join("");
+}
 
-    document.getElementById('quiz-runner-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+window.deleteNote = function (id) {
+  state.notes = state.notes.filter((n) => n.id !== id);
+  saveData(STORAGE_KEYS.notes, state.notes);
+  renderNotes();
+};
 
-  function renderRunnerQuestion() {
-    const quiz = runnerState.quiz;
-    const idx = runnerState.currentIdx;
-    const qObj = quiz.questions[idx];
-    const total = quiz.questions.length;
+/* --- INIT --- */
+document.addEventListener("DOMContentLoaded", () => {
+  applyFamilyPhoto(state.familyPhoto);
+  $("score-counter").textContent = `${state.scoreM}M`;
+  renderTests();
+  renderSchedule();
+  renderJournal();
+  renderNotes();
+  renderTimer();
 
-    document.getElementById('runner-progress-text').textContent = `Sual ${idx + 1} / ${total}`;
-    document.getElementById('runner-progress-bar').style.width = (((idx + 1) / total) * 100) + '%';
-    document.getElementById('runner-question-text').textContent = (idx + 1) + '. ' + qObj.q;
+  document.querySelectorAll(".nav-btn").forEach((btn) =>
+    btn.addEventListener("click", () => switchSection(btn.dataset.section))
+  );
+  document.querySelectorAll(".quick-card").forEach((card) =>
+    card.addEventListener("click", () => switchSection(card.dataset.jump))
+  );
+  $("btn-go-tests").addEventListener("click", () => switchSection("tests"));
 
-    const optsBox = document.getElementById('runner-options');
-    optsBox.innerHTML = '';
-    const letters = ['A', 'B', 'C', 'D'];
-    qObj.options.forEach((opt, optIdx) => {
-      const selected = runnerState.answers[idx] === optIdx;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = selected
-        ? 'p-4 rounded-2xl border-2 border-brand-600 bg-brand-50 dark:bg-brand-950/60 text-left font-bold text-slate-900 dark:text-white transition flex items-center gap-3'
-        : 'p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-brand-400 text-left font-medium text-slate-800 dark:text-slate-200 transition flex items-center gap-3';
-      btn.innerHTML = `
-        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? 'bg-brand-700 text-white' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${letters[optIdx]}</span>
-        <span class="text-sm">${opt}</span>
-      `;
-      btn.addEventListener('click', () => {
-        runnerState.answers[idx] = optIdx;
-        renderRunnerQuestion();
-      });
-      optsBox.appendChild(btn);
-    });
+  const give500M = () => {
+    state.scoreM += 500;
+    localStorage.setItem(STORAGE_KEYS.score, state.scoreM);
+    $("score-counter").textContent = `${state.scoreM}M`;
+    launchConfetti();
+    showToast("Təbriklər! Portala +500 Milyon Bal verildi! 🏆");
+  };
+  $("btn-score-500m").addEventListener("click", give500M);
+  $("btn-give-500m").addEventListener("click", give500M);
+  $("btn-surprise-500m").addEventListener("click", give500M);
 
-    document.getElementById('btn-prev-q').disabled = idx === 0;
-    document.getElementById('btn-prev-q').classList.toggle('opacity-40', idx === 0);
-    document.getElementById('btn-next-q').classList.toggle('hidden', idx === total - 1);
-  }
-
-  function updateRunnerTimerDisplay() {
-    const m = String(Math.floor(runnerState.secondsLeft / 60)).padStart(2, '0');
-    const s = String(runnerState.secondsLeft % 60).padStart(2, '0');
-    document.getElementById('runner-timer').textContent = m + ':' + s;
-  }
-
-  function finishQuizRunner() {
-    clearInterval(runnerState.timerId);
-    runnerState.timerId = null;
-
-    const quiz = runnerState.quiz;
-    let correctCount = 0;
-    const reviewList = document.getElementById('result-review-list');
-    reviewList.innerHTML = '';
-    const letters = ['A', 'B', 'C', 'D'];
-
-    quiz.questions.forEach((qObj, i) => {
-      const userAns = runnerState.answers[i];
-      const isCorrect = userAns === qObj.correct;
-      if (isCorrect) correctCount++;
-
-      const item = document.createElement('div');
-      item.className = `p-3.5 rounded-xl border text-xs space-y-1 ${isCorrect ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800'}`;
-      item.innerHTML = `
-        <p class="font-bold text-slate-900 dark:text-white">${i + 1}. ${qObj.q}</p>
-        <p class="${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'} font-semibold">
-          Sizin cavab: ${userAns !== null ? letters[userAns] + ') ' + qObj.options[userAns] : 'Cavab verilmədi'}
-        </p>
-        ${!isCorrect ? `<p class="text-emerald-700 dark:text-emerald-300 font-semibold">Doğru cavab: ${letters[qObj.correct]}) ${qObj.options[qObj.correct]}</p>` : ''}
-      `;
-      reviewList.appendChild(item);
-    });
-
-    const total = quiz.questions.length;
-    const scorePct = Math.round((correctCount / total) * 100);
-    runnerState.lastScore = scorePct;
-
-    document.getElementById('runner-active').classList.add('hidden');
-    document.getElementById('runner-result').classList.remove('hidden');
-    document.getElementById('result-sub').textContent = `${runnerState.studentName} • ${quiz.title}`;
-    document.getElementById('result-score').textContent = scorePct + '%';
-    document.getElementById('result-correct').textContent = `${correctCount}/${total}`;
-
-    state.quizResults.unshift({
-      id: 'qr' + Date.now(),
-      student: runnerState.studentName,
-      quizTitle: quiz.title,
-      correct: `${correctCount}/${total}`,
-      score: scorePct,
-      date: 'İndi'
-    });
-    saveState();
-    renderQuizResults();
-    playBeep();
-
-    if (scorePct >= 70) fireConfetti();
-    if (window.lucide) lucide.createIcons();
-  }
-
-  function addBuilderQuestionRow() {
-    const list = document.getElementById('builder-questions-list');
-    const idx = list.children.length + 1;
-    const div = document.createElement('div');
-    div.className = 'builder-q-item p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5';
-    div.innerHTML = `
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Sual #${idx}</span>
-        <button type="button" class="remove-q-row text-xs font-semibold text-rose-500 hover:text-rose-600">Sil</button>
-      </div>
-      <input type="text" required class="bq-text w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" placeholder="Sualın mətnini yazın..." />
-      <div class="grid grid-cols-2 gap-2">
-        <input type="text" required class="bq-opt0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" placeholder="Variant A" />
-        <input type="text" required class="bq-opt1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" placeholder="Variant B" />
-        <input type="text" required class="bq-opt2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" placeholder="Variant C" />
-        <input type="text" required class="bq-opt3 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" placeholder="Variant D" />
-      </div>
-      <div class="flex items-center gap-2">
-        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Doğru variant:</label>
-        <select class="bq-correct px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
-          <option value="0">A</option>
-          <option value="1">B</option>
-          <option value="2">C</option>
-          <option value="3">D</option>
-        </select>
-      </div>
-    `;
-    div.querySelector('.remove-q-row').addEventListener('click', () => {
-      if (list.children.length > 1) div.remove();
-      else showToast('Ən azı 1 sual olmalıdır.');
-    });
-    list.appendChild(div);
-  }
-
-  /* -------------------- RESOURCES & ANNOUNCEMENTS -------------------- */
-  function renderResources() {
-    const list = document.getElementById('resources-list');
-    const q = (document.getElementById('resource-search').value || '').toLowerCase();
-    const cat = document.getElementById('resource-category-filter').value;
-
-    const filtered = state.resources.filter(r => {
-      const matchCat = cat === 'Hamısı' || r.category === cat;
-      const matchQ = r.title.toLowerCase().includes(q) || r.author.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q);
-      return matchCat && matchQ;
-    });
-
-    list.innerHTML = '';
-    if (!filtered.length) {
-      list.innerHTML = '<div class="col-span-full text-center py-8 text-slate-500 text-sm">Axtarışa uyğun resurs tapılmadı.</div>';
-      return;
-    }
-
-    filtered.forEach(res => {
-      const card = document.createElement('div');
-      card.className = 'bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4';
-      card.innerHTML = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${res.category}</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">${res.author}</span>
-          </div>
-          <h4 class="font-bold text-slate-900 dark:text-white">${res.title}</h4>
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${res.desc}</p>
-        </div>
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button class="like-res flex items-center gap-1.5 text-xs font-bold ${res.liked ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'} transition">
-            <i data-lucide="heart" class="w-4 h-4 ${res.liked ? 'fill-current' : ''}"></i>
-            <span>${res.likes} Bəyənmə</span>
-          </button>
-          <span class="text-[11px] font-semibold text-brand-700 dark:text-brand-400">Həmkarlar üçün açıq</span>
-        </div>
-      `;
-      card.querySelector('.like-res').addEventListener('click', () => {
-        res.liked = !res.liked;
-        res.likes += res.liked ? 1 : -1;
-        saveState();
-        renderResources();
-      });
-      list.appendChild(card);
-    });
-    if (window.lucide) lucide.createIcons();
-  }
-
-  function renderAnnouncements() {
-    const list = document.getElementById('announcements-list');
-    list.innerHTML = '';
-    state.announcements.forEach(ann => {
-      const item = document.createElement('div');
-      item.className = 'p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 space-y-1';
-      item.innerHTML = `
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-slate-900 dark:text-white">${ann.author}</span>
-          <span class="text-slate-400">${ann.time}</span>
-        </div>
-        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${ann.text}</p>
-      `;
-      list.appendChild(item);
-    });
-  }
-
-  /* -------------------- TIMER -------------------- */
-  function updateTimerDisplay() {
-    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-    const s = String(timerSeconds % 60).padStart(2, '0');
-    document.getElementById('timer-display').textContent = m + ':' + s;
-  }
-
-  /* -------------------- EVENT LISTENERS -------------------- */
-  document.querySelectorAll('.nav-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-  });
-  document.querySelectorAll('.quick-nav').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-goto')));
-  });
-  document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-    document.getElementById('mobile-nav').classList.toggle('hidden');
-  });
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    state.darkMode = !state.darkMode;
-    saveState();
-    applyTheme();
-  });
-  document.getElementById('btn-next-quote').addEventListener('click', () => {
-    state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
-    saveState();
-    renderQuote();
-  });
-  document.getElementById('btn-give-500m').addEventListener('click', () => {
-    state.votes500M += 1;
-    saveState();
-    updateKPIs();
-    fireConfetti();
-    showToast('⭐ Həmkarlar bu sayta 500 MİLYON bal verdi!');
+  $("btn-family-surprise").addEventListener("click", () => {
+    launchConfetti();
+    openModal("modal-surprise");
   });
 
-  // Surprise Modal
-  document.getElementById('btn-open-surprise').addEventListener('click', () => {
-    document.getElementById('modal-surprise').classList.remove('hidden');
-    fireConfetti();
-  });
-  document.getElementById('close-surprise').addEventListener('click', () => {
-    document.getElementById('modal-surprise').classList.add('hidden');
-  });
-  document.getElementById('btn-surprise-confetti').addEventListener('click', () => {
-    fireConfetti();
-    showToast('🎉 Anam və atam üçün ən xoş arzularla!');
+  $("btn-change-family-photo").addEventListener("click", () => openModal("modal-photo"));
+  $("btn-surprise-change-photo").addEventListener("click", () => {
+    closeModal("modal-surprise");
+    openModal("modal-photo");
   });
 
-  // Lesson Modal
-  document.getElementById('btn-show-add-lesson').addEventListener('click', () => {
-    document.getElementById('modal-lesson').classList.remove('hidden');
+  $("family-file-input").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) compressAndSaveImage(file);
   });
-  document.getElementById('close-lesson-modal').addEventListener('click', () => {
-    document.getElementById('modal-lesson').classList.add('hidden');
+
+  $("btn-save-photo-url").addEventListener("click", () => {
+    const url = $("family-url-input").value.trim();
+    if (!url) return showToast("Zəhmət olmasa şəkil linkini daxil edin.");
+    applyFamilyPhoto(url);
+    showToast("Şəkil linki yadda saxlandı!");
   });
-  document.getElementById('lesson-form').addEventListener('submit', e => {
+
+  $("btn-reset-family-photo").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEYS.familyPhoto);
+    applyFamilyPhoto("images/hero.jpg");
+    showToast("İlkin şəkil bərpa edildi.");
+  });
+
+  document.querySelectorAll("[data-close]").forEach((btn) =>
+    btn.addEventListener("click", () => closeModal(btn.dataset.close))
+  );
+
+  // Filters
+  document.querySelectorAll("#grade-filters .chip").forEach((chip) =>
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#grade-filters .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      state.gradeFilter = chip.dataset.grade;
+      renderTests();
+    })
+  );
+  $("subject-filter").addEventListener("change", (e) => {
+    state.subjectFilter = e.target.value;
+    renderTests();
+  });
+
+  $("btn-random-mixed-quiz").addEventListener("click", startMixedRandomExam);
+
+  // Create test modal
+  $("btn-open-create-test").addEventListener("click", () => {
+    $("builder-questions-list").innerHTML = "";
+    addBuilderQuestionRow();
+    openModal("modal-create-test");
+  });
+  $("btn-add-question-row").addEventListener("click", addBuilderQuestionRow);
+
+  $("create-test-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    state.lessons.push({
-      id: 'l' + Date.now(),
-      day: document.getElementById('lesson-day').value,
-      time: document.getElementById('lesson-time').value,
-      room: document.getElementById('lesson-room').value,
-      title: document.getElementById('lesson-title').value,
-      done: false
-    });
-    saveState();
-    updateKPIs();
-    renderLessons();
-    e.target.reset();
-    document.getElementById('modal-lesson').classList.add('hidden');
-    showToast('Yeni dərs cədvələ əlavə edildi!');
-  });
-
-  // Student Modal, Search & CSV Export
-  document.getElementById('btn-show-add-student').addEventListener('click', () => {
-    document.getElementById('modal-student').classList.remove('hidden');
-  });
-  document.getElementById('close-student-modal').addEventListener('click', () => {
-    document.getElementById('modal-student').classList.add('hidden');
-  });
-  document.getElementById('student-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const score = Math.max(0, Math.min(100, Number(document.getElementById('student-score').value) || 0));
-    state.students.push({
-      id: 's' + Date.now(),
-      name: document.getElementById('student-name').value,
-      cls: document.getElementById('student-class').value,
-      score
-    });
-    saveState();
-    updateKPIs();
-    renderStudents();
-    renderChart();
-    e.target.reset();
-    document.getElementById('modal-student').classList.add('hidden');
-    showToast('Yeni şagird jurnala əlavə edildi!');
-  });
-  document.getElementById('student-search').addEventListener('input', renderStudents);
-
-  document.getElementById('btn-export-csv').addEventListener('click', () => {
-    const rows = [['Ad Soyad', 'Sinif', 'Bal']];
-    state.students.forEach(s => rows.push([s.name, s.cls, String(s.score)]));
-    const csv = rows.map(r => r.map(v => '"' + v.replace(/"/g, '""') + '"').join(',')).join('\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'sagird_jurnali.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('Şagird jurnalı CSV olaraq yükləndi!');
-  });
-
-  // Quiz Builder & Runner
-  document.getElementById('btn-show-create-quiz').addEventListener('click', () => {
-    const list = document.getElementById('builder-questions-list');
-    if (!list.children.length) addBuilderQuestionRow();
-    document.getElementById('modal-quiz').classList.remove('hidden');
-  });
-  document.getElementById('close-quiz-modal').addEventListener('click', () => {
-    document.getElementById('modal-quiz').classList.add('hidden');
-  });
-  document.getElementById('btn-add-question-row').addEventListener('click', addBuilderQuestionRow);
-
-  document.getElementById('quiz-create-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const rows = document.querySelectorAll('.builder-q-item');
-    const questions = [];
-    rows.forEach(r => {
-      questions.push({
-        q: r.querySelector('.bq-text').value.trim(),
-        options: [
-          r.querySelector('.bq-opt0').value.trim(),
-          r.querySelector('.bq-opt1').value.trim(),
-          r.querySelector('.bq-opt2').value.trim(),
-          r.querySelector('.bq-opt3').value.trim()
-        ],
-        correct: Number(r.querySelector('.bq-correct').value)
-      });
-    });
-
-    state.quizzes.unshift({
-      id: 'qz' + Date.now(),
-      title: document.getElementById('q-title').value.trim(),
-      type: document.getElementById('q-type').value,
-      subject: document.getElementById('q-subject').value.trim(),
-      duration: Math.max(1, Number(document.getElementById('q-duration').value) || 10),
+    const cards = [...$("builder-questions-list").children].slice(0, MAX_QUESTIONS);
+    if (!cards.length) return showToast("Ən azı 1 sual əlavə edin.");
+    const questions = cards.map((c) => ({
+      q: c.querySelector(".q-text").value.trim(),
+      opts: [...c.querySelectorAll(".q-opt")].map((o) => o.value.trim()),
+      ans: Number(c.querySelector(".q-ans").value)
+    }));
+    state.tests.unshift({
+      id: "t_" + Date.now(),
+      title: $("new-test-title").value.trim(),
+      grade: $("new-test-grade").value,
+      subject: $("new-test-subject").value,
+      duration: Number($("new-test-duration").value) || 10,
       questions
     });
-    saveState();
-    updateKPIs();
-    renderQuizzes();
+    saveData(STORAGE_KEYS.tests, state.tests);
+    renderTests();
+    closeModal("modal-create-test");
     e.target.reset();
-    document.getElementById('builder-questions-list').innerHTML = '';
-    addBuilderQuestionRow();
-    document.getElementById('modal-quiz').classList.add('hidden');
-    fireConfetti();
-    showToast('Yeni test / KSQ uğurla yaradıldı!');
+    showToast("Yeni test (maks. 10 sual) yaradıldı!");
   });
 
-  document.getElementById('btn-cancel-runner').addEventListener('click', () => {
-    clearInterval(runnerState.timerId);
-    document.getElementById('quiz-runner-panel').classList.add('hidden');
-  });
-  document.getElementById('btn-begin-test').addEventListener('click', () => {
-    const name = document.getElementById('runner-student-name').value.trim();
-    if (!name) {
-      showToast('Zəhmət olmasa şagirdin adını daxil edin.');
-      return;
+  // Exam controls
+  $("btn-exam-prev").addEventListener("click", () => {
+    if (examSession.index > 0) {
+      examSession.index--;
+      renderExamStep();
     }
-    runnerState.studentName = name;
-    runnerState.secondsLeft = (runnerState.quiz.duration || 10) * 60;
-    document.getElementById('runner-intro').classList.add('hidden');
-    document.getElementById('runner-active').classList.remove('hidden');
-    document.getElementById('runner-active-student').textContent = 'Şagird: ' + name;
-    document.getElementById('runner-active-title').textContent = runnerState.quiz.title;
-    renderRunnerQuestion();
-    updateRunnerTimerDisplay();
+  });
+  $("btn-exam-next").addEventListener("click", () => {
+    if (examSession.index < examSession.questions.length - 1) {
+      examSession.index++;
+      renderExamStep();
+    }
+  });
+  $("btn-exam-finish").addEventListener("click", finishExam);
+  $("btn-close-exam").addEventListener("click", () => {
+    clearInterval(examSession?.timerId);
+    closeModal("modal-exam");
+  });
+  $("btn-exam-done").addEventListener("click", () => closeModal("modal-exam"));
 
-    clearInterval(runnerState.timerId);
-    runnerState.timerId = setInterval(() => {
-      if (runnerState.secondsLeft > 0) {
-        runnerState.secondsLeft--;
-        updateRunnerTimerDisplay();
-      } else {
-        finishQuizRunner();
-        showToast('⏰ Vaxt bitdi! Test avtomatik yekunlaşdırıldı.');
-      }
-    }, 1000);
-  });
-
-  document.getElementById('btn-prev-q').addEventListener('click', () => {
-    if (runnerState.currentIdx > 0) {
-      runnerState.currentIdx--;
-      renderRunnerQuestion();
-    }
-  });
-  document.getElementById('btn-next-q').addEventListener('click', () => {
-    if (runnerState.currentIdx < runnerState.quiz.questions.length - 1) {
-      runnerState.currentIdx++;
-      renderRunnerQuestion();
-    }
-  });
-  document.getElementById('btn-finish-test').addEventListener('click', finishQuizRunner);
-  document.getElementById('btn-close-result').addEventListener('click', () => {
-    document.getElementById('quiz-runner-panel').classList.add('hidden');
-  });
-  document.getElementById('btn-sync-journal').addEventListener('click', () => {
-    const existing = state.students.find(st => st.name.toLowerCase() === runnerState.studentName.toLowerCase());
-    if (existing) {
-      existing.score = runnerState.lastScore;
-    } else {
-      state.students.push({
-        id: 's' + Date.now(),
-        name: runnerState.studentName,
-        cls: '8A',
-        score: runnerState.lastScore
-      });
-    }
-    saveState();
-    updateKPIs();
-    renderStudents();
-    showToast(runnerState.studentName + ' üçün bal Şagird Jurnalına köçürüldü!');
-  });
-
-  // Resource Modal & Filters
-  document.getElementById('btn-show-add-resource').addEventListener('click', () => {
-    document.getElementById('modal-resource').classList.remove('hidden');
-  });
-  document.getElementById('close-resource-modal').addEventListener('click', () => {
-    document.getElementById('modal-resource').classList.add('hidden');
-  });
-  document.getElementById('resource-form').addEventListener('submit', e => {
-    e.preventDefault();
-    state.resources.unshift({
-      id: 'r' + Date.now(),
-      title: document.getElementById('res-title').value,
-      category: document.getElementById('res-category').value,
-      author: document.getElementById('res-author').value,
-      desc: document.getElementById('res-desc').value,
-      likes: 1,
-      liked: true
+  $("btn-save-exam-journal").addEventListener("click", () => {
+    const name = $("exam-student-name").value.trim();
+    if (!name) return showToast("Şagirdin adını yazın.");
+    state.students.unshift({
+      id: Date.now(),
+      name,
+      cls: examSession.grade,
+      score: examSession.lastScore || 0
     });
-    saveState();
-    updateKPIs();
-    renderResources();
-    e.target.reset();
-    document.getElementById('modal-resource').classList.add('hidden');
-    showToast('Resurs həmkarlarla paylaşıldı!');
+    saveData(STORAGE_KEYS.students, state.students);
+    renderJournal();
+    $("exam-student-name").value = "";
+    showToast("Nəticə şagird jurnalına yazıldı!");
   });
-  document.getElementById('resource-search').addEventListener('input', renderResources);
-  document.getElementById('resource-category-filter').addEventListener('change', renderResources);
 
-  // Announcements
-  document.getElementById('announcement-form').addEventListener('submit', e => {
+  // Schedule, journal, tools
+  $("schedule-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    state.announcements.unshift({
-      id: 'a' + Date.now(),
-      author: document.getElementById('ann-author').value,
-      time: 'İndi',
-      text: document.getElementById('ann-text').value
+    state.schedule.push({
+      id: Date.now(),
+      day: $("sched-day").value,
+      time: $("sched-time").value.trim(),
+      subject: $("sched-subject").value.trim(),
+      cls: $("sched-class").value.trim()
     });
-    saveState();
-    renderAnnouncements();
+    saveData(STORAGE_KEYS.schedule, state.schedule);
+    renderSchedule();
     e.target.reset();
-    showToast('Elan lövhəyə əlavə edildi!');
   });
 
-  // Timer & Tools
-  document.querySelectorAll('.timer-preset').forEach(btn => {
-    btn.addEventListener('click', () => {
+  $("student-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.students.unshift({
+      id: Date.now(),
+      name: $("student-name").value.trim(),
+      cls: $("student-class").value.trim(),
+      score: Math.max(0, Math.min(100, Number($("student-score").value) || 0))
+    });
+    saveData(STORAGE_KEYS.students, state.students);
+    renderJournal();
+    e.target.reset();
+  });
+
+  $("btn-export-csv").addEventListener("click", exportJournalCSV);
+  $("btn-reset-data").addEventListener("click", () => {
+    state.tests = structuredClone(DEFAULT_TESTS);
+    state.students = structuredClone(DEFAULT_STUDENTS);
+    state.schedule = structuredClone(DEFAULT_SCHEDULE);
+    state.notes = structuredClone(DEFAULT_NOTES);
+    saveData(STORAGE_KEYS.tests, state.tests);
+    saveData(STORAGE_KEYS.students, state.students);
+    saveData(STORAGE_KEYS.schedule, state.schedule);
+    saveData(STORAGE_KEYS.notes, state.notes);
+    renderTests();
+    renderSchedule();
+    renderJournal();
+    renderNotes();
+    showToast("İlkin məlumatlar bərpa edildi!");
+  });
+
+  document.querySelectorAll(".timer-presets .chip").forEach((c) =>
+    c.addEventListener("click", () => {
       clearInterval(timerInterval);
       timerInterval = null;
-      timerSeconds = Number(btn.getAttribute('data-mins')) * 60;
-      updateTimerDisplay();
-    });
-  });
-  document.getElementById('timer-start').addEventListener('click', () => {
+      timerSecs = Number(c.dataset.mins) * 60;
+      renderTimer();
+    })
+  );
+  $("btn-timer-start").addEventListener("click", () => {
     if (timerInterval) return;
     timerInterval = setInterval(() => {
-      if (timerSeconds > 0) {
-        timerSeconds--;
-        updateTimerDisplay();
+      if (timerSecs > 0) {
+        timerSecs--;
+        renderTimer();
       } else {
         clearInterval(timerInterval);
         timerInterval = null;
         playBeep();
-        fireConfetti();
-        showToast('⏰ Dərs vaxtı başa çatdı!');
+        showToast("Vaxt bitdi!");
       }
     }, 1000);
   });
-  document.getElementById('timer-pause').addEventListener('click', () => {
+  $("btn-timer-pause").addEventListener("click", () => {
     clearInterval(timerInterval);
     timerInterval = null;
   });
-  document.getElementById('timer-reset').addEventListener('click', () => {
+  $("btn-timer-reset").addEventListener("click", () => {
     clearInterval(timerInterval);
     timerInterval = null;
-    timerSeconds = 15 * 60;
-    updateTimerDisplay();
+    timerSecs = 300;
+    renderTimer();
   });
 
-  document.getElementById('btn-pick-student').addEventListener('click', () => {
-    if (!state.students.length) {
-      showToast('Jurnalda şagird yoxdur.');
-      return;
-    }
+  $("btn-pick-student").addEventListener("click", () => {
+    if (!state.students.length) return;
     const picked = state.students[Math.floor(Math.random() * state.students.length)];
-    document.getElementById('picked-student-name').textContent = picked.name;
-    document.getElementById('picked-student-class').textContent = 'Sinif: ' + picked.cls + ' • Cari bal: ' + picked.score;
-    fireConfetti();
+    $("picker-result").textContent = `🎉 ${picked.name} (${picked.cls})`;
+    playBeep();
   });
 
-  document.getElementById('btn-calc-avg').addEventListener('click', () => {
-    const raw = document.getElementById('calc-grades-input').value;
-    const nums = raw.split(',').map(x => parseFloat(x.trim())).filter(n => !isNaN(n));
-    document.getElementById('calc-result').textContent = nums.length
-      ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1)
-      : '0.0';
+  $("note-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.notes.unshift({
+      id: Date.now(),
+      author: $("note-author").value.trim(),
+      text: $("note-text").value.trim()
+    });
+    saveData(STORAGE_KEYS.notes, state.notes);
+    renderNotes();
+    e.target.reset();
   });
-
-  document.getElementById('btn-reset-demo').addEventListener('click', () => {
-    state = JSON.parse(JSON.stringify(defaultState));
-    saveState();
-    applyTheme();
-    updateKPIs();
-    renderQuote();
-    renderDayFilters();
-    renderLessons();
-    renderStudents();
-    renderQuizTypeFilters();
-    renderQuizzes();
-    renderQuizResults();
-    renderResources();
-    renderAnnouncements();
-    showToast('İlkin məlumatlar bərpa edildi!');
-  });
-
-  /* -------------------- INITIALIZE -------------------- */
-  applyTheme();
-  setGreeting();
-  updateKPIs();
-  renderQuote();
-  renderDayFilters();
-  renderLessons();
-  renderStudents();
-  renderQuizTypeFilters();
-  renderQuizzes();
-  renderQuizResults();
-  renderResources();
-  renderAnnouncements();
-  updateTimerDisplay();
-  switchTab(state.activeTab || 'home');
-  if (window.lucide) lucide.createIcons();
-})();
+});
