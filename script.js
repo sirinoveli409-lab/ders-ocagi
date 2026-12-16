@@ -1,12 +1,13 @@
 const MAX_QUESTIONS = 10;
+const MAX_SCORE = 700;
 
 const STORAGE_KEYS = {
-  tests: "ti_tests_v2",
-  students: "ti_students_v2",
-  schedule: "ti_schedule_v2",
-  notes: "ti_notes_v2",
-  familyPhoto: "ti_family_photo_v2",
-  score: "ti_score_v2"
+  tests: "ti_tests_v3",
+  students: "ti_students_v3",
+  schedule: "ti_schedule_v3",
+  notes: "ti_notes_v3",
+  familyPhoto: "ti_family_photo_v3",
+  score: "ti_score_v3"
 };
 
 const DEFAULT_TESTS = [
@@ -104,12 +105,12 @@ const DEFAULT_TESTS = [
 ];
 
 const DEFAULT_STUDENTS = [
-  { id: 1, name: "Aylin Məmmədova", cls: "4A", score: 95 },
-  { id: 2, name: "Murad Əliyev", cls: "4A", score: 88 },
-  { id: 3, name: "Zəhra Həsənova", cls: "5B", score: 92 },
-  { id: 4, name: "Kənan Quliyev", cls: "5B", score: 79 },
-  { id: 5, name: "Nərmin Rəhimova", cls: "6A", score: 98 },
-  { id: 6, name: "Emil Babayev", cls: "6A", score: 84 }
+  { id: 1, name: "Aylin Məmmədova", cls: "4A", score: 665 },
+  { id: 2, name: "Murad Əliyev", cls: "4A", score: 615 },
+  { id: 3, name: "Zəhra Həsənova", cls: "5B", score: 645 },
+  { id: 4, name: "Kənan Quliyev", cls: "5B", score: 550 },
+  { id: 5, name: "Nərmin Rəhimova", cls: "6A", score: 685 },
+  { id: 6, name: "Emil Babayev", cls: "6A", score: 590 }
 ];
 
 const DEFAULT_SCHEDULE = [
@@ -122,7 +123,7 @@ const DEFAULT_SCHEDULE = [
 ];
 
 const DEFAULT_NOTES = [
-  { id: 1, author: "Günel Müəllimə", text: "Cümə günü 4A sinfində asan KSQ keçiriləcək." },
+  { id: 1, author: "Günel Müəllimə", text: "Cümə günü 4A sinfində 700 ballıq asan KSQ keçiriləcək." },
   { id: 2, author: "Rəşad Müəllim", text: "Yeni qarışıq testlər əlavə olundu, uğurlar!" }
 ];
 
@@ -147,7 +148,9 @@ let state = {
   familyPhoto: localStorage.getItem(STORAGE_KEYS.familyPhoto) || "images/hero.jpg",
   scoreM: Number(localStorage.getItem(STORAGE_KEYS.score) || 500),
   gradeFilter: "all",
-  subjectFilter: "all"
+  subjectFilter: "all",
+  testQuery: "",
+  studentQuery: ""
 };
 
 const $ = (id) => document.getElementById(id);
@@ -267,10 +270,12 @@ function shuffleArray(arr) {
 
 function renderTests() {
   const grid = $("tests-grid");
+  const q = state.testQuery.toLowerCase();
   const filtered = state.tests.filter((t) => {
     const gOk = state.gradeFilter === "all" || t.grade === state.gradeFilter;
     const sOk = state.subjectFilter === "all" || t.subject === state.subjectFilter;
-    return gOk && sOk;
+    const qOk = !q || t.title.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q);
+    return gOk && sOk && qOk;
   });
 
   $("stat-test-count").textContent = state.tests.length;
@@ -290,7 +295,7 @@ function renderTests() {
           <span class="badge badge-green">${t.subject}</span>
         </div>
         <h3>${t.title}</h3>
-        <p class="test-meta">📌 ${Math.min(t.questions.length, MAX_QUESTIONS)} sual &nbsp;•&nbsp; ⏱️ ${t.duration} dəq</p>
+        <p class="test-meta">📌 ${Math.min(t.questions.length, MAX_QUESTIONS)} sual &nbsp;•&nbsp; ⏱️ ${t.duration} dəq &nbsp;•&nbsp; 🏆 700 bal</p>
       </div>
       <div class="test-actions">
         <button class="btn btn-primary" onclick="startExam('${t.id}')">▶ Onlayn Başlat</button>
@@ -309,8 +314,6 @@ window.deleteTest = function (id) {
 };
 
 /* --- YENİ TEST YARAT (MAKS 10 SUAL) --- */
-let builderCount = 0;
-
 function updateBuilderCounter() {
   const count = $("builder-questions-list").children.length;
   $("builder-q-count").textContent = count;
@@ -323,7 +326,6 @@ function addBuilderQuestionRow() {
     showToast("Maksimum 10 sual əlavə etmək olar!");
     return;
   }
-  const idx = ++builderCount;
   const div = document.createElement("div");
   div.className = "builder-q-card";
   div.innerHTML = `
@@ -352,7 +354,7 @@ function addBuilderQuestionRow() {
   updateBuilderCounter();
 }
 
-/* --- ONLAYN İMTAHAN --- */
+/* --- ONLAYN İMTAHAN (700 BAL) --- */
 let examSession = null;
 
 function launchExamObject(testObj) {
@@ -470,15 +472,17 @@ function finishExam() {
     })
     .join("");
 
+  const score700 = Math.round((correct / questions.length) * MAX_SCORE);
   const pct = Math.round((correct / questions.length) * 100);
-  examSession.lastScore = pct;
-  $("result-score-circle").textContent = `${pct}%`;
-  $("result-heading").textContent = pct >= 70 ? "Əla Nəticə! 🎉" : "Yaxşı cəhd! 💪";
-  $("result-summary").textContent = `${questions.length} sualdan ${correct} düzgün cavab.`;
+  examSession.lastScore = score700;
+
+  $("result-score-circle").textContent = `${score700}`;
+  $("result-heading").textContent = score700 >= 600 ? "Möhtəşəm! (700-ə yaxın!) 🏆" : score700 >= 450 ? "Əla Nəticə! 🎉" : "Yaxşı cəhd! 💪";
+  $("result-summary").textContent = `${questions.length} sualdan ${correct} düzgün cavab • ${score700} / 700 bal (${pct}%)`;
   $("result-review").innerHTML = reviewHtml;
   $("exam-runner").style.display = "none";
   $("exam-result").style.display = "block";
-  if (pct >= 70) launchConfetti();
+  if (score700 >= 490) launchConfetti();
 }
 
 /* --- CƏDVƏL --- */
@@ -512,42 +516,60 @@ window.deleteLesson = function (id) {
   renderSchedule();
 };
 
-/* --- JURNAL --- */
+/* --- JURNAL (700 BAL ŞKALASI) --- */
 function gradeLabel(score) {
-  if (score >= 90) return "5 (Əla)";
-  if (score >= 75) return "4 (Yaxşı)";
-  if (score >= 50) return "3 (Kafi)";
+  if (score >= 600) return "5 (Əla)";
+  if (score >= 450) return "4 (Yaxşı)";
+  if (score >= 300) return "3 (Kafi)";
   return "2 (Qeyri-kafi)";
 }
 
 function renderJournal() {
+  const q = state.studentQuery.toLowerCase();
+  const visible = state.students.filter(
+    (s) => !q || s.name.toLowerCase().includes(q) || s.cls.toLowerCase().includes(q)
+  );
+
   $("stat-student-count").textContent = state.students.length;
-  $("journal-tbody").innerHTML = state.students
+  $("kpi-total").textContent = state.students.length;
+
+  if (state.students.length) {
+    const avg = Math.round(state.students.reduce((acc, s) => acc + s.score, 0) / state.students.length);
+    const max = Math.max(...state.students.map((s) => s.score));
+    $("kpi-avg").textContent = `${avg} / 700`;
+    $("kpi-max").textContent = `${max} / 700`;
+  } else {
+    $("kpi-avg").textContent = "0 / 700";
+    $("kpi-max").textContent = "0 / 700";
+  }
+
+  $("journal-tbody").innerHTML = visible
     .map(
       (s) => `<tr>
       <td><strong>${s.name}</strong></td>
       <td>${s.cls}</td>
-      <td><input type="number" class="score-input-sm" min="0" max="100" value="${s.score}" onchange="updateStudentScore(${s.id}, this.value)" /></td>
+      <td><input type="number" class="score-input-sm" min="0" max="${MAX_SCORE}" value="${s.score}" onchange="updateStudentScore(${s.id}, this.value)" /></td>
       <td>${gradeLabel(s.score)}</td>
       <td><button class="btn-danger-sm" onclick="deleteStudent(${s.id})">Sil</button></td>
     </tr>`
     )
     .join("");
 
-  $("journal-chart").innerHTML = state.students
-    .map(
-      (s) => `<div>
-      <div class="bar-row-top"><span>${s.name}</span><span>${s.score} bal</span></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${s.score}%"></div></div>
-    </div>`
-    )
+  $("journal-chart").innerHTML = visible
+    .map((s) => {
+      const pct = Math.min(100, Math.round((s.score / MAX_SCORE) * 100));
+      return `<div>
+        <div class="bar-row-top"><span>${s.name}</span><span>${s.score} / 700</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    })
     .join("");
 }
 
 window.updateStudentScore = function (id, val) {
   const s = state.students.find((x) => x.id === id);
   if (!s) return;
-  s.score = Math.max(0, Math.min(100, Number(val) || 0));
+  s.score = Math.max(0, Math.min(MAX_SCORE, Number(val) || 0));
   saveData(STORAGE_KEYS.students, state.students);
   renderJournal();
 };
@@ -559,12 +581,15 @@ window.deleteStudent = function (id) {
 };
 
 function exportJournalCSV() {
-  const rows = [["Şagird", "Sinif", "Bal", "Qiymət"], ...state.students.map((s) => [s.name, s.cls, s.score, gradeLabel(s.score)])];
+  const rows = [
+    ["Şagird", "Sinif", "Bal (700)", "Qiymət"],
+    ...state.students.map((s) => [s.name, s.cls, s.score, gradeLabel(s.score)])
+  ];
   const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "sagird_jurnali.csv";
+  a.download = "sagird_jurnali_700.csv";
   a.click();
 }
 
@@ -657,7 +682,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => closeModal(btn.dataset.close))
   );
 
-  // Filters
+  // Filters & search
   document.querySelectorAll("#grade-filters .chip").forEach((chip) =>
     chip.addEventListener("click", () => {
       document.querySelectorAll("#grade-filters .chip").forEach((c) => c.classList.remove("active"));
@@ -669,6 +694,14 @@ document.addEventListener("DOMContentLoaded", () => {
   $("subject-filter").addEventListener("change", (e) => {
     state.subjectFilter = e.target.value;
     renderTests();
+  });
+  $("test-search").addEventListener("input", (e) => {
+    state.testQuery = e.target.value;
+    renderTests();
+  });
+  $("student-search").addEventListener("input", (e) => {
+    state.studentQuery = e.target.value;
+    renderJournal();
   });
 
   $("btn-random-mixed-quiz").addEventListener("click", startMixedRandomExam);
@@ -702,7 +735,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTests();
     closeModal("modal-create-test");
     e.target.reset();
-    showToast("Yeni test (maks. 10 sual) yaradıldı!");
+    showToast("Yeni test (maks. 10 sual, 700 bal) yaradıldı!");
   });
 
   // Exam controls
@@ -737,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
     saveData(STORAGE_KEYS.students, state.students);
     renderJournal();
     $("exam-student-name").value = "";
-    showToast("Nəticə şagird jurnalına yazıldı!");
+    showToast("Nəticə (700 ballıq) şagird jurnalına yazıldı!");
   });
 
   // Schedule, journal, tools
@@ -761,7 +794,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: Date.now(),
       name: $("student-name").value.trim(),
       cls: $("student-class").value.trim(),
-      score: Math.max(0, Math.min(100, Number($("student-score").value) || 0))
+      score: Math.max(0, Math.min(MAX_SCORE, Number($("student-score").value) || 0))
     });
     saveData(STORAGE_KEYS.students, state.students);
     renderJournal();
