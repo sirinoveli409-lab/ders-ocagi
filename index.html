@@ -52,7 +52,7 @@
       </nav>
 
       <div class="topbar-actions">
-        <button id="btn-top-create-test" class="btn btn-primary">+ Yeni KSQ Yarat</button>
+        <button id="btn-top-ai-test" class="btn btn-gold">✨ AI Test Yarat</button>
         <button id="btn-open-admin" class="btn btn-outline" title="Yalnız Admin üçün">🔒 Admin</button>
       </div>
     </div>
@@ -134,7 +134,8 @@
         </div>
         <div class="header-actions">
           <button id="btn-random-mixed-quiz" class="btn btn-gold">🎲 Qarışıq Sınaq (10 sual)</button>
-          <button id="btn-open-create-test" class="btn btn-primary">+ Yeni Test / KSQ Yarat</button>
+          <button id="btn-open-ai-test" class="btn btn-gold">✨ AI ilə Avtomatik Yarat</button>
+          <button id="btn-open-create-test" class="btn btn-outline">+ Əllə Yarat</button>
         </div>
       </div>
 
@@ -397,6 +398,57 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  
+  <!-- MODAL: AI İLƏ 1 KLİKLİK TEST YARAT -->
+  <div id="modal-ai-test" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close="modal-ai-test">&times;</button>
+      <h2>✨ AI ilə Avtomatik Test Yarat</h2>
+      <p class="muted">Heç nə yazmağa ehtiyac yoxdur — sadəcə sinfi seçin, AI sualları özü hazırlasın.</p>
+
+      <form id="ai-test-form" class="ai-form">
+        <div>
+          <label class="field-label">Neçənci sinif?</label>
+          <select id="ai-grade" class="select-input" style="width:100%;">
+            <option value="1">1-ci sinif (İbtidai — Çox asan)</option>
+            <option value="2">2-ci sinif (İbtidai — Asan)</option>
+            <option value="3">3-cü sinif (İbtidai)</option>
+            <option value="4" selected>4-cü sinif (İbtidai buraxılış)</option>
+            <option value="5">5-ci sinif (Orta)</option>
+            <option value="6">6-cı sinif (Orta)</option>
+            <option value="7">7-ci sinif (Orta)</option>
+            <option value="8">8-ci sinif (Yuxarı)</option>
+            <option value="9">9-cu sinif (Buraxılış)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">Fənn seçin</label>
+          <select id="ai-subject" class="select-input" style="width:100%;">
+            <option value="Qarışıq">Qarışıq (Bütün fənlərdən)</option>
+            <option value="Riyaziyyat">Riyaziyyat</option>
+            <option value="Azərbaycan dili">Azərbaycan dili</option>
+            <option value="İngilis dili">İngilis dili</option>
+            <option value="Həyat bilgisi">Həyat bilgisi / Təbiət</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">Sual sayı (maksimum 10)</label>
+          <div class="chip-group" id="ai-count-chips">
+            <button type="button" class="chip" data-count="5">5 sual</button>
+            <button type="button" class="chip" data-count="8">8 sual</button>
+            <button type="button" class="chip active" data-count="10">10 sual</button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-ai-generate" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;">
+          ✨ Testi Avtomatik Hazırla
+        </button>
+      </form>
     </div>
   </div>
 

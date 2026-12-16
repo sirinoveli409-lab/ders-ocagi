@@ -730,6 +730,199 @@ window.deleteNote = function (id) {
   renderNotes();
 };
 
+
+/* --- AI AVTOMATİK TEST GENERATORU (1–9-CU SİNİFLƏR) --- */
+const AI_BANKS = {
+  "Azərbaycan dili": {
+    "1-4": [
+      { q: "Azərbaycan əlifbasında neçə hərf var?", opts: ["28", "30", "32", "34"], ans: 2 },
+      { q: "'Kitab' sözündə neçə heca var?", opts: ["1", "2", "3", "4"], ans: 1 },
+      { q: "Hansı söz canlı varlığı bildirir?", opts: ["Masa", "Qələm", "Pişik", "Daş"], ans: 2 },
+      { q: "'Böyük' sözünün əksi (antonimi) hansıdır?", opts: ["Uca", "Kiçik", "Geniş", "Uzun"], ans: 1 },
+      { q: "Cümlənin sonunda hansı durğu işarəsi qoyulur?", opts: ["Vergül", "Nöqtə", "Tire", "İki nöqtə"], ans: 1 },
+      { q: "Hansı sözdə 2 sait səs var?", opts: ["At", "Ev", "Ana", "Gül"], ans: 2 }
+    ],
+    "5-7": [
+      { q: "'Gözəl' sözünün antonimi hansıdır?", opts: ["Qəşəng", "Çirkin", "Yaxşı", "Təmiz"], ans: 1 },
+      { q: "İsim hansı suallara cavab verir?", opts: ["Necə?", "Kim? Nə? Hara?", "Nə edir?", "Neçə?"], ans: 1 },
+      { q: "'Vətən' sözü hansı nitq hissəsidir?", opts: ["Sifət", "Feil", "İsim", "Say"], ans: 2 },
+      { q: "Hansı söz sifətdir?", opts: ["Oxumaq", "Yaşıl", "Dəftər", "Beş"], ans: 1 },
+      { q: "Feil cümlədə adətən hansı üzv olur?", opts: ["Mübtəda", "Xəbər", "Təyin", "Zərflik"], ans: 1 },
+      { q: "'Cəld' sözünün sinonimi hansıdır?", opts: ["Yavaş", "Sürətli", "Ağır", "Sakit"], ans: 1 }
+    ],
+    "8-9": [
+      { q: "Cümlənin baş üzvləri hansılardır?", opts: ["Təyin və tamamlıq", "Mübtəda və xəbər", "Zərflik və təyin", "Yalnız xəbər"], ans: 1 },
+      { q: "Mürəkkəb cümlədə neçə qrammatik əsas olur?", opts: ["Yalnız 1", "Ən azı 2", "Heç olmur", "Yalnız 3"], ans: 1 },
+      { q: "Hansı söz birləşməsi ismi birləşmədir?", opts: ["Evə getmək", "Məktəb həyəti", "Tez gəlmək", "Oxuyub bitirmək"], ans: 1 },
+      { q: "Vasitəsiz nitqdə hansı durğu işarəsindən istifadə olunur?", opts: ["Dırnaq işarəsi", "Yalnız vergül", "Nöqtəli vergül", "Defis"], ans: 0 },
+      { q: "'Sürətli' sözünün sinonimi hansıdır?", opts: ["Yavaş", "Cəld", "Ağır", "Sakit"], ans: 1 }
+    ]
+  },
+  "İngilis dili": {
+    "1-4": [
+      { q: "'Alma' sözünün ingiliscəsi nədir?", opts: ["Banana", "Apple", "Pear", "Orange"], ans: 1 },
+      { q: "'Red' hansı rəngdir?", opts: ["Mavi", "Qırmızı", "Sarı", "Yaşıl"], ans: 1 },
+      { q: "'Cat' nə deməkdir?", opts: ["İt", "Quş", "Pişik", "At"], ans: 2 },
+      { q: "'Five' neçə deməkdir?", opts: ["3", "4", "5", "6"], ans: 2 },
+      { q: "'Good morning' nə vaxt deyilir?", opts: ["Axşam", "Gecə", "Səhər", "Günorta"], ans: 2 }
+    ],
+    "5-7": [
+      { q: "'Book' sözünün mənası nədir?", opts: ["Qələm", "Dəftər", "Kitab", "Məktəb"], ans: 2 },
+      { q: "'Yesterday' nə deməkdir?", opts: ["Sabah", "Bu gün", "Dünən", "İndi"], ans: 2 },
+      { q: "'I ___ a student.' düzgün forma hansıdır?", opts: ["is", "are", "am", "be"], ans: 2 },
+      { q: "'Teacher' sözünün tərcüməsi?", opts: ["Şagird", "Həkim", "Müəllim", "Mühəndis"], ans: 2 },
+      { q: "'Big' sözünün antonimi?", opts: ["Tall", "Small", "Fast", "Long"], ans: 1 }
+    ],
+    "8-9": [
+      { q: "'Always' sözünün tərcüməsi?", opts: ["Heç vaxt", "Bəzən", "Həmişə", "Tez-tez"], ans: 2 },
+      { q: "'She ___ a teacher.' düzgün forma?", opts: ["am", "is", "are", "be"], ans: 1 },
+      { q: "'They ___ to school every day.'", opts: ["goes", "go", "going", "gone"], ans: 1 },
+      { q: "'Knowledge' sözünün mənası?", opts: ["Bilik", "Güc", "Vaxt", "Səyahət"], ans: 0 },
+      { q: "Keçmiş zaman (Past Simple) köməkçi feili hansıdır?", opts: ["Do", "Does", "Did", "Will"], ans: 2 }
+    ]
+  },
+  "Həyat bilgisi": {
+    "1-4": [
+      { q: "İlin neçə fəsli var?", opts: ["2", "3", "4", "5"], ans: 2 },
+      { q: "İşıqforun hansı rəngi 'dayan' deməkdir?", opts: ["Yaşıl", "Sarı", "Qırmızı", "Mavi"], ans: 2 },
+      { q: "Azərbaycanın paytaxtı hansı şəhərdir?", opts: ["Gəncə", "Bakı", "Sumqayıt", "Şəki"], ans: 1 },
+      { q: "Bir həftədə neçə gün var?", opts: ["5", "6", "7", "8"], ans: 2 },
+      { q: "Ağaclar bizə nə verir?", opts: ["Oksigen", "Tüstü", "Qar", "Duz"], ans: 0 }
+    ],
+    "5-7": [
+      { q: "Suyun donma temperaturu neçə dərəcədir?", opts: ["0°C", "10°C", "50°C", "100°C"], ans: 0 },
+      { q: "Suyun qaynama temperaturu neçə dərəcədir?", opts: ["50°C", "80°C", "100°C", "120°C"], ans: 2 },
+      { q: "Yer kürəsi hansı planetin ətrafında fırlanır?", opts: ["Ay", "Mars", "Günəş", "Yupiter"], ans: 2 },
+      { q: "Azərbaycanın ən böyük gölü (dənizi) hansıdır?", opts: ["Göygöl", "Xəzər", "Ağgöl", "Batabat"], ans: 1 }
+    ],
+    "8-9": [
+      { q: "Atmosferdə ən çox hansı qaz var?", opts: ["Oksigen", "Azot", "Karbon", "Hidrogen"], ans: 1 },
+      { q: "İnsan bədənində neçə əsas hiss orqanı var?", opts: ["3", "4", "5", "6"], ans: 2 },
+      { q: "Təbiətdə suyun dövranı nəyin təsiri ilə baş verir?", opts: ["Ayın", "Günəş istiliyinin", "Küləyin", "Zəlzələnin"], ans: 1 },
+      { q: "Ekologiya nəyi öyrənir?", opts: ["Ulduzları", "Canlılarla mühitin əlaqəsini", "Riyazi düsturları", "Tarixi abidələri"], ans: 1 }
+    ]
+  }
+};
+
+function makeDistractors(correctVal, suffix = "") {
+  const set = new Set([correctVal]);
+  const offsets = [-3, -2, -1, 1, 2, 3, 4, 5, -4, 10, -5];
+  while (set.size < 4) {
+    const off = offsets[Math.floor(Math.random() * offsets.length)];
+    const cand = correctVal + off;
+    if (cand >= 0 && cand !== correctVal) set.add(cand);
+  }
+  const arr = shuffleArray([...set]);
+  return {
+    opts: arr.map((v) => `${v}${suffix}`),
+    ans: arr.indexOf(correctVal)
+  };
+}
+
+function generateMathQuestion(gradeNum) {
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  if (gradeNum <= 2) {
+    const a = r(2, 20), b = r(2, 15);
+    if (Math.random() > 0.45) {
+      const d = makeDistractors(a + b);
+      return { q: `${a} + ${b} neçədir?`, ...d };
+    } else {
+      const big = Math.max(a, b) + 5, small = Math.min(a, b);
+      const d = makeDistractors(big - small);
+      return { q: `${big} - ${small} neçədir?`, ...d };
+    }
+  }
+  if (gradeNum <= 4) {
+    const mode = r(1, 3);
+    if (mode === 1) {
+      const a = r(3, 9), b = r(2, 9);
+      const d = makeDistractors(a * b);
+      return { q: `${a} × ${b} neçədir?`, ...d };
+    } else if (mode === 2) {
+      const b = r(2, 9), ans = r(2, 9);
+      const d = makeDistractors(ans);
+      return { q: `${b * ans} ÷ ${b} neçədir?`, ...d };
+    } else {
+      const a = r(15, 60), b = r(10, 35);
+      const d = makeDistractors(a + b);
+      return { q: `${a} + ${b} neçədir?`, ...d };
+    }
+  }
+  if (gradeNum <= 7) {
+    const mode = r(1, 3);
+    if (mode === 1) {
+      const x = r(2, 12), k = r(2, 6);
+      const d = makeDistractors(x);
+      return { q: `${k}x = ${k * x} olduqda x neçədir?`, ...d };
+    } else if (mode === 2) {
+      const pct = [10, 20, 25, 50][r(0, 3)], base = [40, 60, 80, 100, 200][r(0, 4)];
+      const d = makeDistractors((base * pct) / 100);
+      return { q: `${base}-in ${pct}%-i neçədir?`, ...d };
+    } else {
+      const a = r(3, 9), b = r(2, 8);
+      const d = makeDistractors(2 * (a + b), " sm");
+      return { q: `Tərəfləri ${a} sm və ${b} sm olan düzbucaqlının perimetri neçə sm-dir?`, ...d };
+    }
+  }
+  // 8-9-cu sinif
+  const mode = r(1, 3);
+  if (mode === 1) {
+    const x = r(3, 12);
+    const d = makeDistractors(x);
+    return { q: `x² = ${x * x} (x > 0) olduqda x neçədir?`, ...d };
+  } else if (mode === 2) {
+    const a = r(2, 5), x = r(2, 9), b = r(1, 8);
+    const c = a * x - b;
+    const d = makeDistractors(x);
+    return { q: `${a}x - ${b} = ${c} tənliyini həll edin (x = ?):`, ...d };
+  } else {
+    const x = r(4, 12);
+    const d = makeDistractors(x);
+    return { q: `√${x * x} neçədir?`, ...d };
+  }
+}
+
+function generateAITest(gradeNum, subject, count) {
+  const band = gradeNum <= 4 ? "1-4" : gradeNum <= 7 ? "5-7" : "8-9";
+  const questions = [];
+
+  if (subject === "Riyaziyyat") {
+    for (let i = 0; i < count; i++) questions.push(generateMathQuestion(gradeNum));
+  } else if (subject === "Qarışıq") {
+    const mathCount = Math.max(2, Math.floor(count / 2));
+    for (let i = 0; i < mathCount; i++) {
+      const mq = generateMathQuestion(gradeNum);
+      questions.push({ ...mq, q: `[Riyaziyyat] ${mq.q}` });
+    }
+    const otherPool = [];
+    ["Azərbaycan dili", "İngilis dili", "Həyat bilgisi"].forEach((subj) => {
+      (AI_BANKS[subj][band] || []).forEach((item) => {
+        otherPool.push({ ...item, q: `[${subj}] ${item.q}` });
+      });
+    });
+    shuffleArray(otherPool)
+      .slice(0, count - questions.length)
+      .forEach((item) => questions.push(item));
+  } else {
+    const pool = shuffleArray(AI_BANKS[subject]?.[band] || []);
+    while (questions.length < count && pool.length) {
+      questions.push(pool[questions.length % pool.length]);
+    }
+    while (questions.length < count) {
+      questions.push(generateMathQuestion(gradeNum));
+    }
+  }
+
+  return {
+    id: "ai_" + Date.now(),
+    title: `✨ ${gradeNum}-ci sinif: AI ${subject} KSQ`,
+    grade: band,
+    subject,
+    duration: Math.max(5, count),
+    questions: shuffleArray(questions).slice(0, MAX_QUESTIONS)
+  };
+}
+
 /* --- INIT --- */
 document.addEventListener("DOMContentLoaded", () => {
   applyHeroPhotoLocal(state.heroPhoto);
@@ -840,7 +1033,39 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal("modal-create-test");
   };
   $("btn-open-create-test").addEventListener("click", openCreateTest);
-  $("btn-top-create-test").addEventListener("click", openCreateTest);
+
+  let aiSelectedCount = 10;
+  document.querySelectorAll("#ai-count-chips .chip").forEach((chip) =>
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#ai-count-chips .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      aiSelectedCount = Number(chip.dataset.count) || 10;
+    })
+  );
+
+  const openAITestModal = () => openModal("modal-ai-test");
+  $("btn-open-ai-test")?.addEventListener("click", openAITestModal);
+  $("btn-top-ai-test")?.addEventListener("click", openAITestModal);
+
+  $("ai-test-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = $("btn-ai-generate");
+    const gradeNum = Number($("ai-grade").value) || 4;
+    const subject = $("ai-subject").value;
+    btn.disabled = true;
+    btn.textContent = "⏳ AI sualları hazırlayır...";
+    setTimeout(() => {
+      const generated = generateAITest(gradeNum, subject, aiSelectedCount);
+      state.tests.unshift(generated);
+      saveData(STORAGE_KEYS.tests, state.tests);
+      renderTests();
+      closeModal("modal-ai-test");
+      btn.disabled = false;
+      btn.textContent = "✨ Testi Avtomatik Hazırla";
+      showToast(`${gradeNum}-ci sinif üçün ${generated.questions.length} suallıq test hazırlandı!`);
+      launchExamObject(generated);
+    }, 550);
+  });
   $("btn-add-question-row").addEventListener("click", addBuilderQuestionRow);
 
   $("create-test-form").addEventListener("submit", (e) => {

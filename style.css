@@ -1146,3 +1146,10 @@ body {
   font-size: 13.5px;
   margin-top: 12px;
 }
+
+.ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
