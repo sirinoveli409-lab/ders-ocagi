@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore,
   doc,
@@ -38,6 +38,7 @@ if (isFirebaseConfigured) {
   db = getFirestore(app);
 }
 
+const ADMIN_EMAIL = "sirinoveli409@gmail.com";
 const MAX_AI_QUESTIONS = 50;
 const MAX_BUILDER_QUESTIONS = 100;
 const MAX_SCORE = 700;
@@ -301,6 +302,9 @@ let state = {
   heroPhoto: localStorage.getItem(STORAGE_KEYS.heroPhoto) || "images/hero.jpg",
   theme: localStorage.getItem(STORAGE_KEYS.theme) || "light",
   isAdmin: false,
+  isSuperAdmin: false,
+  isPendingTeacher: false,
+  currentUser: null,
   gradeFilter: "all",
   subjectFilter: "all",
   testQuery: "",
@@ -477,6 +481,92 @@ async function deleteStudentCloud(id) {
   }
 }
 
+/* --- FIREBASE: TƏSDİQLİ MÜƏLLİM SİSTEMİ --- */
+async function syncUserRole(user) {
+  state.currentUser = user;
+  state.isSuperAdmin = false;
+  state.isAdmin = false;
+  state.isPendingTeacher = false;
+
+  if (!user) {
+    updateAdminUI();
+    renderAllViews();
+    return;
+  }
+
+  const email = (user.email || "").toLowerCase();
+  if (email === ADMIN_EMAIL.toLowerCase()) {
+    state.isSuperAdmin = true;
+    state.isAdmin = true;
+    $("admin-user-email").textContent = `Super Admin: ${user.email}`;
+  } else if (db) {
+    try {
+      const snap = await getDoc(doc(db, "teachers", user.uid));
+      if (snap.exists() && snap.data().approved === true) {
+        state.isAdmin = true;
+        $("teacher-user-email").textContent = `Müəllim: ${snap.data().name || user.email} (${user.email})`;
+      } else {
+        state.isPendingTeacher = true;
+        $("pending-user-info").textContent = `${user.email}`;
+      }
+    } catch {
+      state.isPendingTeacher = true;
+      $("pending-user-info").textContent = `${user.email}`;
+    }
+  }
+
+  updateAdminUI();
+  renderAllViews();
+}
+
+function renderAllViews() {
+  renderTests();
+  renderSchedule();
+  renderJournal();
+  renderNotes();
+}
+
+async function loadTeachersTable() {
+  if (!db || !state.isSuperAdmin) return;
+  const tbody = $("admin-teachers-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="4" class="muted">Yüklənir...</td></tr>`;
+  try {
+    const snap = await getDocs(collection(db, "teachers"));
+    const rows = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      const uid = docSnap.id;
+      const statusBadge = d.approved
+        ? `<span class="badge badge-green">Təsdiqlənib</span>`
+        : `<span class="badge badge-warm">Gözləyir</span>`;
+      const actionBtn = d.approved
+        ? `<button class="btn-danger-sm" onclick="setTeacherApproval('${uid}', false)">Ləğv et</button>`
+        : `<button class="btn btn-secondary btn-sm" onclick="setTeacherApproval('${uid}', true)">✓ Təsdiqlə</button>`;
+      rows.push(`<tr>
+        <td><strong>${escapeHtml(d.name || "-")}</strong></td>
+        <td>${escapeHtml(d.email || "-")}</td>
+        <td>${statusBadge}</td>
+        <td>${actionBtn}</td>
+      </tr>`);
+    });
+    tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="4" class="muted">Hələ müəllim qeydiyyat müraciəti yoxdur.</td></tr>`;
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="4" class="muted">Xəta: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+window.setTeacherApproval = async function (uid, approved) {
+  if (!db || !state.isSuperAdmin) return showToast("Yalnız Admin təsdiqləyə bilər.");
+  try {
+    await setDoc(doc(db, "teachers", uid), { approved, updatedAt: serverTimestamp() }, { merge: true });
+    showToast(approved ? "Müəllim təsdiqləndi!" : "Müəllim icazəsi ləğv edildi.");
+    loadTeachersTable();
+  } catch (err) {
+    showToast("Xəta: " + err.message);
+  }
+};
+
 async function loadGlobalHeroPhoto() {
   if (!db) return;
   try {
@@ -542,10 +632,24 @@ function updateAdminUI() {
   if (roBanner) roBanner.style.display = state.isAdmin ? "none" : "block";
   const examRoNote = $("exam-readonly-note");
   if (examRoNote) examRoNote.style.display = state.isAdmin ? "none" : "block";
-  $("btn-open-admin").textContent = state.isAdmin ? "🛡️ Admin" : "🔒 Admin";
-  $("admin-login-view").style.display = state.isAdmin ? "none" : "block";
-  $("admin-dashboard-view").style.display = state.isAdmin ? "block" : "none";
-  if (state.isAdmin) loadVisitsTable();
+
+  const topBtn = $("btn-open-admin");
+  if (topBtn) {
+    if (state.isSuperAdmin) topBtn.textContent = "🛡️ Admin";
+    else if (state.isAdmin) topBtn.textContent = "👩‍🏫 Müəllim";
+    else if (state.isPendingTeacher) topBtn.textContent = "⏳ Gözləyir";
+    else topBtn.textContent = "🔑 Müəllim Girişi";
+  }
+
+  $("admin-login-view").style.display = !state.currentUser ? "block" : "none";
+  $("teacher-pending-view").style.display = state.isPendingTeacher ? "block" : "none";
+  $("teacher-dashboard-view").style.display = (state.isAdmin && !state.isSuperAdmin) ? "block" : "none";
+  $("admin-dashboard-view").style.display = state.isSuperAdmin ? "block" : "none";
+
+  if (state.isSuperAdmin) {
+    loadTeachersTable();
+    loadVisitsTable();
+  }
 }
 
 function compressAndSaveImage(file) {
@@ -1814,13 +1918,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("firebase-warning").style.display = "block";
   } else if (auth) {
     onAuthStateChanged(auth, (user) => {
-      state.isAdmin = !!user;
-      $("admin-user-email").textContent = user ? `Admin: ${user.email}` : "";
-      updateAdminUI();
-      renderTests();
-      renderSchedule();
-      renderJournal();
-      renderNotes();
+      syncUserRole(user);
     });
   }
 
@@ -1848,6 +1946,53 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast("Admin çıxışı edildi.");
   });
   $("btn-refresh-visits").addEventListener("click", loadVisitsTable);
+  // Auth tab keçidi
+  document.querySelectorAll(".auth-tab").forEach((tab) =>
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      const mode = tab.dataset.authTab;
+      $("admin-login-form").style.display = mode === "login" ? "flex" : "none";
+      $("teacher-register-form").style.display = mode === "register" ? "flex" : "none";
+    })
+  );
+
+  // Müəllim qeydiyyatı (approved: false olaraq Firestore-a yazılır)
+  $("teacher-register-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!auth || !db) return showToast("Firebase qoşulmayıb.");
+    const name = $("reg-name").value.trim();
+    const email = $("reg-email").value.trim();
+    const pass = $("reg-password").value;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "teachers", cred.user.uid), {
+        name,
+        email,
+        approved: false,
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      showToast("Qeydiyyat tamamlandı! Admin təsdiqindən sonra redaktə açılacaq.");
+      syncUserRole(cred.user);
+    } catch (err) {
+      showToast("Qeydiyyat xətası: " + (err.code === "auth/email-already-in-use" ? "Bu e-poçt artıq qeydiyyatdan keçib." : err.message));
+    }
+  });
+
+  $("btn-teacher-logout")?.addEventListener("click", async () => {
+    if (auth) await signOut(auth);
+    showToast("Çıxış edildi.");
+  });
+  $("btn-pending-logout")?.addEventListener("click", async () => {
+    if (auth) await signOut(auth);
+    showToast("Çıxış edildi.");
+  });
+  $("btn-recheck-approval")?.addEventListener("click", () => {
+    if (auth?.currentUser) syncUserRole(auth.currentUser);
+  });
+  $("btn-refresh-teachers")?.addEventListener("click", loadTeachersTable);
+
   $("btn-change-hero-photo").addEventListener("click", () => openModal("modal-admin"));
   $("hero-file-input").addEventListener("change", (e) => {
     const file = e.target.files?.[0];

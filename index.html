@@ -54,7 +54,7 @@
       <div class="topbar-actions">
         <button id="btn-theme-toggle" class="btn btn-icon" title="Gecə / Gündüz rejimi" aria-label="Mövzunu dəyiş">🌙</button>
         <button id="btn-top-ai-test" class="btn btn-gold">✨ AI Test</button>
-        <button id="btn-open-admin" class="btn btn-outline" title="Yalnız Admin üçün">🔒 Admin</button>
+        <button id="btn-open-admin" class="btn btn-outline" title="Müəllim və Admin girişi">🔑 Müəllim Girişi</button>
         <button id="btn-mobile-menu" class="btn btn-icon mobile-only" aria-label="Menyu">☰</button>
       </div>
     </div>
@@ -464,28 +464,81 @@
     </section>
   </main>
 
-  <!-- MODAL: ADMİN PANELİ (FIREBASE AUTH + FIRESTORE) -->
+  <!-- MODAL: MÜƏLLİM & ADMİN PANELİ (TƏSDİQLİ FİREBASE AUTH + FIRESTORE) -->
   <div id="modal-admin" class="modal" aria-hidden="true">
     <div class="modal-box modal-lg">
       <button class="modal-close" data-close="modal-admin">&times;</button>
 
-      <!-- GİRİŞ FORMU -->
+      <!-- GİRİŞ / QEYDİYYAT FORMU -->
       <div id="admin-login-view">
-        <h2>🔒 Admin Girişi</h2>
-        <p class="muted">Bu bölmə yalnız portalın rəhbəri üçündür. Şəkli hamı üçün dəyişmək, silmə hüququ və ziyarətçiləri görmək üçün daxil olun.</p>
+        <h2>🔑 Müəllim &amp; Admin Girişi</h2>
+        <p class="muted">
+          Sinif yoldaşları və şagirdlər giriş etmədən testləri işləyib ballara baxa bilərlər.
+          <strong>Bal yazmaq və redaktə yalnız təsdiqlənmiş müəllimlər üçündür.</strong>
+        </p>
+
         <div id="firebase-warning" class="alert-box" style="display:none;">
-          ⚠️ Firebase hələ qoşulmayıb. <code>script.js</code> faylının yuxarısına Firebase məlumatlarınızı əlavə edin (təlimat arxivdəki <code>FIREBASE_QURASDIRMA.txt</code> faylındadır).
+          ⚠️ Firebase hələ qoşulmayıb. <code>script.js</code> faylının yuxarısına Firebase məlumatlarınızı əlavə edin.
         </div>
-        <form id="admin-login-form" class="admin-form">
-          <label class="field-label">Admin E-poçt</label>
-          <input type="email" id="admin-email" class="text-input" placeholder="admin@example.com" required />
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Daxil Ol</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Müəllim Qeydiyyatı</button>
+        </div>
+
+        <!-- TAB 1: GİRİŞ -->
+        <form id="admin-login-form" class="admin-form auth-pane active">
+          <label class="field-label">Gmail / E-poçt</label>
+          <input type="email" id="admin-email" class="text-input" placeholder="muellim@gmail.com" required />
           <label class="field-label">Şifrə</label>
           <input type="password" id="admin-password" class="text-input" placeholder="••••••••" required />
           <button type="submit" class="btn btn-primary" style="margin-top:10px;">Daxil Ol</button>
         </form>
+
+        <!-- TAB 2: MÜƏLLİM QEYDİYYATI (ADMİN TƏSDİQİ TƏLƏB EDİR) -->
+        <form id="teacher-register-form" class="admin-form auth-pane" style="display:none;">
+          <div class="alert-box" style="margin-top:0; margin-bottom:8px;">
+            🛡️ Təhlükəsizlik üçün yeni hesablar əvvəlcə <strong>"Təsdiq gözləyir"</strong> statusunda yaranır. Admin təsdiqlədikdən sonra jurnal redaktəsi açılır.
+          </div>
+          <label class="field-label">Ad və Soyad</label>
+          <input type="text" id="reg-name" class="text-input" placeholder="Məs: Günel Əliyeva" required />
+          <label class="field-label">Gmail / E-poçt</label>
+          <input type="email" id="reg-email" class="text-input" placeholder="muellim@gmail.com" required />
+          <label class="field-label">Şifrə (ən azı 6 simvol)</label>
+          <input type="password" id="reg-password" class="text-input" placeholder="••••••••" minlength="6" required />
+          <button type="submit" class="btn btn-secondary" style="margin-top:10px;">Qeydiyyatdan Keç və Təsdiq İstə</button>
+        </form>
       </div>
 
-      <!-- ADMİN İDARƏETMƏ PANELİ -->
+      <!-- GÖZLƏYƏN MÜƏLLİM GÖRÜNÜŞÜ -->
+      <div id="teacher-pending-view" style="display:none; text-align:center; padding:12px 0;">
+        <div style="font-size:48px; margin-bottom:10px;">⏳</div>
+        <h2>Hesabınız təsdiq gözləyir</h2>
+        <p class="muted" id="pending-user-info" style="margin:8px 0 16px;"></p>
+        <p class="muted" style="max-width:460px; margin:0 auto 20px;">
+          Şagirdlərin müəllim kimi daxil olmasının qarşısını almaq üçün Admin hesabınızı təsdiqləməlidir. Təsdiqləndikdən sonra jurnalı redaktə edə biləcəksiniz.
+        </p>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button id="btn-recheck-approval" class="btn btn-primary">↻ Statusu Yoxla</button>
+          <button id="btn-pending-logout" class="btn btn-outline">Çıxış</button>
+        </div>
+      </div>
+
+      <!-- TƏSDİQLƏNMİŞ MÜƏLLİM PANELİ -->
+      <div id="teacher-dashboard-view" style="display:none;">
+        <div class="admin-head">
+          <div>
+            <h2>👩‍🏫 Müəllim Paneli (Təsdiqlənmiş)</h2>
+            <p class="muted" id="teacher-user-email">Daxil olunub</p>
+          </div>
+          <button id="btn-teacher-logout" class="btn btn-outline">Çıxış</button>
+        </div>
+        <div class="alert-box" style="background:rgba(21,128,61,0.12); border-color:var(--success); color:var(--success); margin-top:0;">
+          ✅ Müəllim icazəniz aktivdir! İndi <strong>Şagird Jurnalı</strong>nda bal yaza, davamiyyət dəyişə, yeni testlər əlavə edə və imtahan nəticələrini birbaşa jurnala köçürə bilərsiniz.
+        </div>
+      </div>
+
+      <!-- SUPER ADMİN İDARƏETMƏ PANELİ -->
       <div id="admin-dashboard-view" style="display:none;">
         <div class="admin-head">
           <div>
@@ -493,6 +546,28 @@
             <p class="muted" id="admin-user-email">Daxil olunub</p>
           </div>
           <button id="btn-admin-logout" class="btn btn-outline">Çıxış</button>
+        </div>
+
+        <!-- MÜƏLLİM TƏSDİQ BÖLMƏSİ -->
+        <div class="admin-card-section">
+          <div class="table-top-row">
+            <h3>👩‍🏫 Müəllim Müraciətləri &amp; Təsdiqləmə</h3>
+            <button id="btn-refresh-teachers" class="btn btn-outline btn-sm">↻ Yenilə</button>
+          </div>
+          <p class="muted" style="margin-top:4px;">Yalnız burada təsdiqlədiyiniz müəllimlər jurnala bal yaza və dəyişiklik edə biləcək.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ad Soyad</th>
+                  <th>E-poçt (Gmail)</th>
+                  <th>Status</th>
+                  <th>Əməliyyat</th>
+                </tr>
+              </thead>
+              <tbody id="admin-teachers-tbody"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="admin-card-section">
@@ -519,7 +594,7 @@
         <div class="admin-card-section">
           <div class="table-top-row">
             <h3>👥 Sayta Girib-Çıxanlar (Son Ziyarətlər)</h3>
-            <button id="btn-refresh-visits" class="btn btn-outline">↻ Yenilə</button>
+            <button id="btn-refresh-visits" class="btn btn-outline btn-sm">↻ Yenilə</button>
           </div>
           <div class="kpi-strip" style="margin-top:12px;">
             <div class="kpi-box">
@@ -548,7 +623,7 @@
     </div>
   </div>
 
-  <!-- MODAL: QARIŞIQ SINAQ SEÇİCİSİ -->
+    <!-- MODAL: QARIŞIQ SINAQ SEÇİCİSİ -->
   <div id="modal-mixed-test" class="modal" aria-hidden="true">
     <div class="modal-box">
       <button class="modal-close" data-close="modal-mixed-test">&times;</button>
