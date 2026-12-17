@@ -38,7 +38,7 @@ if (isFirebaseConfigured) {
   db = getFirestore(app);
 }
 
-const ADMIN_EMAIL = "sirinoveli409@gmail.com";
+const ADMIN_EMAIL = "dersocagiadminpanel@gmail.com;
 const MAX_AI_QUESTIONS = 50;
 const MAX_BUILDER_QUESTIONS = 100;
 const MAX_SCORE = 700;
