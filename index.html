@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dərs Ocağı — Peşəkar Müəllim Portalı | Ders Ocagi</title>
-  <meta name="description" content="Dərs Ocağı (Ders Ocagi) — Müəllimlər üçün peşəkar tədris sistemi: 700 ballıq KSQ və onlayn testlər, şagird jurnalı, həftəlik dərs cədvəli və dərs alətləri." />
-  <meta name="keywords" content="Dərs Ocağı, Ders Ocagi, müəllim portalı, KSQ, sınaq, 700 bal, onlayn test, şagird jurnalı, dərs cədvəli" />
+  <meta name="description" content="Dərs Ocağı (Ders Ocagi) — Müəllimlər üçün peşəkar tədris sistemi: sərbəst sual sayı seçimi ilə 700 ballıq KSQ və onlayn testlər, AI test generatoru, şagird jurnalı, həftəlik dərs cədvəli və dərs alətləri." />
+  <meta name="keywords" content="Dərs Ocağı, Ders Ocagi, müəllim portalı, KSQ, sınaq, 700 bal, onlayn test, şagird jurnalı, dərs cədvəli, AI test" />
   <link rel="canonical" href="https://sirinoveli409-lab.github.io/tehsil-isiqlari/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Dərs Ocağı — Peşəkar Müəllim Portalı" />
-  <meta property="og:description" content="Dərs Ocağı (Ders Ocagi): 1–9-cu siniflər üzrə 700 ballıq KSQ və sınaqlar, canlı şagird jurnalı və dərs cədvəli." />
+  <meta property="og:description" content="Dərs Ocağı (Ders Ocagi): 1–9-cu siniflər üzrə 1–50 suallıq 700 ballıq KSQ və sınaqlar, canlı şagird jurnalı, qrup bölgüsü və dərs cədvəli." />
   <meta property="og:url" content="https://sirinoveli409-lab.github.io/tehsil-isiqlari/" />
   <meta property="og:image" content="https://sirinoveli409-lab.github.io/tehsil-isiqlari/images/hero.jpg" />
   <link rel="icon" type="image/jpeg" href="https://sirinoveli409-lab.github.io/tehsil-isiqlari/images/hero.jpg" />
@@ -43,7 +43,7 @@
         </div>
       </a>
 
-      <nav class="nav" aria-label="Əsas menyu">
+      <nav class="nav" id="main-nav" aria-label="Əsas menyu">
         <button class="nav-btn active" data-section="home">Ana Səhifə</button>
         <button class="nav-btn" data-section="tests">Test &amp; KSQ</button>
         <button class="nav-btn" data-section="schedule">Dərs Cədvəli</button>
@@ -52,8 +52,10 @@
       </nav>
 
       <div class="topbar-actions">
-        <button id="btn-top-ai-test" class="btn btn-gold">✨ AI Test Yarat</button>
+        <button id="btn-theme-toggle" class="btn btn-icon" title="Gecə / Gündüz rejimi" aria-label="Mövzunu dəyiş">🌙</button>
+        <button id="btn-top-ai-test" class="btn btn-gold">✨ AI Test</button>
         <button id="btn-open-admin" class="btn btn-outline" title="Yalnız Admin üçün">🔒 Admin</button>
+        <button id="btn-mobile-menu" class="btn btn-icon mobile-only" aria-label="Menyu">☰</button>
       </div>
     </div>
   </header>
@@ -63,30 +65,35 @@
     <section id="sec-home" class="page-section active">
       <div class="hero-card">
         <div class="hero-text">
-          <span class="badge badge-blue">🎓 Müəllimlər üçün Rəsmi Tədris Sistemi</span>
-          <h1>Dərs Ocağı: KSQ, 700 ballıq qiymətləndirmə və jurnal bir arada</h1>
+          <span class="badge badge-blue">🎓 Müəllimlər üçün Genişləndirilmiş Tədris Portalı</span>
+          <h1>Dərs Ocağı: sərbəst sual sayı, 700 ballıq KSQ və jurnal bir arada</h1>
           <p>
-            Müəllimlər üçün hazırlanmış vahid iş mühiti. Siniflər üzrə 10 suallıq KSQ və
-            sınaq testləri tərtib edin, nəticələri 700 ballıq şkala ilə ölçün və
-            şagird jurnalını bir kliklə Excel formatında ixrac edin.
+            1–9-cu siniflər üçün 1-dən 50-yə qədər istədiyiniz sayda sualla KSQ və sınaqlar yaradın,
+            hazır testləri çap edin, davamiyyəti və 700 ballıq nəticələri izləyin,
+            şagirdləri qruplara bölün və məlumatları bir kliklə Excel/JSON kimi saxlayın.
           </p>
           <div class="hero-buttons">
             <button id="btn-go-tests" class="btn btn-primary">📝 Test &amp; KSQ Mərkəzi</button>
+            <button id="btn-home-ai" class="btn btn-gold">✨ AI Test Generatoru</button>
             <button id="btn-go-journal" class="btn btn-secondary">📊 Şagird Jurnalı</button>
             <button id="btn-go-schedule" class="btn btn-outline">🗓️ Dərs Cədvəli</button>
           </div>
           <div class="hero-stats">
             <div class="stat-pill">
-              <strong id="stat-test-count">5</strong>
+              <strong id="stat-test-count">0</strong>
               <span>Hazır KSQ / Sınaq</span>
             </div>
             <div class="stat-pill">
-              <strong>700 Bal</strong>
-              <span>Maksimal nəticə</span>
+              <strong id="stat-question-count">0</strong>
+              <span>Ümumi sual bazası</span>
             </div>
             <div class="stat-pill">
-              <strong id="stat-student-count">6</strong>
+              <strong id="stat-student-count">0</strong>
               <span>Jurnalda şagird</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="stat-avg-score">0</strong>
+              <span>Orta bal (700)</span>
             </div>
           </div>
         </div>
@@ -104,24 +111,44 @@
       <div class="quick-grid">
         <article class="quick-card" data-jump="tests">
           <div class="quick-icon">🎯</div>
-          <h3>700 Ballıq Test &amp; KSQ</h3>
-          <p>1–4, 5–7 və 8–9-cu siniflər üçün asan və qarışıq fənn testləri (maksimum 10 sual).</p>
+          <h3>Sərbəst Sual Saylı Testlər</h3>
+          <p>Müəllim 5, 10, 15, 20, 25, 30 və ya 1–50 arası istənilən sayda sual seçib KSQ yarada bilər.</p>
+        </article>
+        <article class="quick-card" data-jump="tests">
+          <div class="quick-icon">🖨️</div>
+          <h3>Çap və Cavab Açarı</h3>
+          <p>Hər bir testi sinif üçün səliqəli PDF/Çap vərəqinə çevirin — cavab açarı ilə birlikdə.</p>
         </article>
         <article class="quick-card" data-jump="journal">
           <div class="quick-icon">📊</div>
-          <h3>Canlı Qrafikli Jurnal</h3>
-          <p>700 ballıq şkala ilə şagird ballarını izləyin, axtarın və Excel/CSV kimi yükləyin.</p>
-        </article>
-        <article class="quick-card" data-jump="schedule">
-          <div class="quick-icon">🗓️</div>
-          <h3>Həftəlik Dərs Cədvəli</h3>
-          <p>Dərsləri əlavə edin, redaktə edin və çap üçün hazır cədvəldən istifadə edin.</p>
+          <h3>Genişləndirilmiş Jurnal</h3>
+          <p>Sinif filtri, sıralama, davamiyyət statusu, qeydlər və rəngli qrafiklərlə tam nəzarət.</p>
         </article>
         <article class="quick-card" data-jump="tools">
-          <div class="quick-icon">⏱️</div>
-          <h3>Müəllim Alətləri</h3>
-          <p>Səsli dərs taymeri, təsadüfi şagird seçici və həmkarlar üçün elan lövhəsi.</p>
+          <div class="quick-icon">👥</div>
+          <h3>Qrup Bölgüsü &amp; Kalkulyator</h3>
+          <p>Səsli taymer, təkrarsız şagird seçici, avtomatik qrup bölücü və 700 bal kalkulyatoru.</p>
         </article>
+      </div>
+
+      <div class="home-bottom-grid">
+        <div class="card">
+          <div class="table-top-row">
+            <h3>🏆 Son İmtahan Nəticələri</h3>
+            <button id="btn-clear-history" class="btn btn-outline btn-sm">Tarixçəni təmizlə</button>
+          </div>
+          <div id="recent-results-list" class="recent-list">
+            <p class="muted">Hələ onlayn test nəticəsi yoxdur. Test başlatdıqdan sonra burada görünəcək.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-top-row">
+            <h3>📅 Bu Günkü Dərslər</h3>
+            <span class="badge badge-green" id="today-day-badge">Bu gün</span>
+          </div>
+          <div id="today-schedule-list" class="recent-list"></div>
+        </div>
       </div>
     </section>
 
@@ -130,12 +157,12 @@
       <div class="section-header">
         <div>
           <h2>📝 Test &amp; KSQ Mərkəzi (Maks. 700 Bal)</h2>
-          <p>Sinifə və fənnə görə seçin — hər testdə maksimum 10 sual, nəticə 700 bal üzərindən hesablanır.</p>
+          <p>Sinif, fənn və çətinliyə görə süzün — sualların sayını müəllim sərbəst seçir (1–50 sual).</p>
         </div>
         <div class="header-actions">
-          <button id="btn-random-mixed-quiz" class="btn btn-gold">🎲 Qarışıq Sınaq (10 sual)</button>
-          <button id="btn-open-ai-test" class="btn btn-gold">✨ AI ilə Avtomatik Yarat</button>
-          <button id="btn-open-create-test" class="btn btn-outline">+ Əllə Yarat</button>
+          <button id="btn-open-mixed-modal" class="btn btn-secondary">🎲 Qarışıq Sınaq</button>
+          <button id="btn-open-ai-test" class="btn btn-gold">✨ AI ilə Yarat</button>
+          <button id="btn-open-create-test" class="btn btn-primary">+ Əllə Test Yarat</button>
         </div>
       </div>
 
@@ -144,8 +171,8 @@
           <label>Sinif:</label>
           <div class="chip-group" id="grade-filters">
             <button class="chip active" data-grade="all">Hamısı</button>
-            <button class="chip" data-grade="1-4">1–4-cü sinif (Asan)</button>
-            <button class="chip" data-grade="5-7">5–7-ci sinif (Orta)</button>
+            <button class="chip" data-grade="1-4">1–4-cü sinif</button>
+            <button class="chip" data-grade="5-7">5–7-ci sinif</button>
             <button class="chip" data-grade="8-9">8–9-cu sinif</button>
           </div>
         </div>
@@ -156,14 +183,25 @@
             <option value="Qarışıq">Qarışıq (Hamısı)</option>
             <option value="Riyaziyyat">Riyaziyyat</option>
             <option value="Azərbaycan dili">Azərbaycan dili</option>
-            <option value="Həyat bilgisi">Həyat bilgisi</option>
             <option value="İngilis dili">İngilis dili</option>
+            <option value="Həyat bilgisi">Həyat bilgisi / Təbiət</option>
+            <option value="Tarix">Tarix</option>
+            <option value="Coğrafiya">Coğrafiya</option>
+            <option value="Fizika">Fizika</option>
+            <option value="Kimya">Kimya</option>
+            <option value="Biologiya">Biologiya</option>
+            <option value="İnformatika">İnformatika</option>
+            <option value="Məntiq">Məntiq</option>
           </select>
         </div>
         <input type="search" id="test-search" class="text-input search-sm" placeholder="Test axtar..." />
         <label class="toggle-inline">
           <input type="checkbox" id="chk-shuffle-questions" checked />
           <span>Sualları qarışdır</span>
+        </label>
+        <label class="toggle-inline">
+          <input type="checkbox" id="chk-shuffle-options" />
+          <span>Variantları qarışdır</span>
         </label>
       </div>
 
@@ -175,9 +213,12 @@
       <div class="section-header">
         <div>
           <h2>🗓️ Həftəlik Dərs Cədvəli</h2>
-          <p>Həftəlik dərsləri əlavə edin və istənilən vaxt çap edin.</p>
+          <p>Həftəlik dərsləri otaq və qeydlərlə əlavə edin, sinfə görə süzün və çap edin.</p>
         </div>
         <div class="header-actions">
+          <select id="sched-class-filter" class="select-input" style="min-width:140px;">
+            <option value="all">Bütün siniflər</option>
+          </select>
           <button onclick="window.print()" class="btn btn-outline">🖨️ Çap Et</button>
         </div>
       </div>
@@ -189,10 +230,12 @@
           <option value="Çərşənbə">Çərşənbə</option>
           <option value="Cümə axşamı">Cümə axşamı</option>
           <option value="Cümə">Cümə</option>
+          <option value="Şənbə">Şənbə</option>
         </select>
-        <input type="text" id="sched-time" class="text-input" placeholder="Saat (məs. 09:00)" required />
+        <input type="time" id="sched-time" class="text-input" value="09:00" required />
         <input type="text" id="sched-subject" class="text-input" placeholder="Fənn (məs. Riyaziyyat)" required />
         <input type="text" id="sched-class" class="text-input" placeholder="Sinif (məs. 4A)" required />
+        <input type="text" id="sched-room" class="text-input" placeholder="Otaq (məs. 204)" />
         <button type="submit" class="btn btn-primary">+ Dərs Əlavə Et</button>
       </form>
 
@@ -204,11 +247,16 @@
       <div class="section-header">
         <div>
           <h2>📊 Şagird Jurnalı (700 Ballıq Şkala)</h2>
-          <p>Balları yeniləyin, sinif ortalamasını izləyin və CSV/Excel olaraq yükləyin.</p>
+          <p>Balları, davamiyyəti və qeydləri idarə edin, sinfə görə süzün və CSV/Excel kimi yükləyin.</p>
         </div>
         <div class="header-actions">
           <button id="btn-export-csv" class="btn btn-secondary">📥 CSV / Excel Yüklə</button>
-          <button id="btn-reset-data" class="btn btn-outline">↺ İlkin Məlumatları Bərpa Et</button>
+          <button id="btn-export-json" class="btn btn-outline">💾 Ehtiyat Nüsxə (JSON)</button>
+          <label class="btn btn-outline" for="import-json-input" style="cursor:pointer;">
+            📂 Bərpa Et
+            <input type="file" id="import-json-input" accept=".json" hidden />
+          </label>
+          <button id="btn-reset-data" class="btn btn-outline">↺ İlkin Məlumatlar</button>
         </div>
       </div>
 
@@ -222,8 +270,16 @@
           <strong id="kpi-max">0 / 700</strong>
         </div>
         <div class="kpi-box">
+          <span>Əlaçılar (600+)</span>
+          <strong id="kpi-top">0</strong>
+        </div>
+        <div class="kpi-box">
           <span>Şagird Sayı</span>
           <strong id="kpi-total">0</strong>
+        </div>
+        <div class="kpi-box">
+          <span>İştirak (Gəlib)</span>
+          <strong id="kpi-present">0</strong>
         </div>
       </div>
 
@@ -231,6 +287,7 @@
         <input type="text" id="student-name" class="text-input" placeholder="Şagirdin adı və soyadı" required />
         <input type="text" id="student-class" class="text-input" placeholder="Sinif (məs. 5B)" required />
         <input type="number" id="student-score" class="text-input" placeholder="Bal (0–700)" min="0" max="700" required />
+        <input type="text" id="student-note" class="text-input" placeholder="Qeyd (ixtiyari)" />
         <button type="submit" class="btn btn-primary">+ Şagird Əlavə Et</button>
       </form>
 
@@ -238,7 +295,18 @@
         <div class="card table-card">
           <div class="table-top-row">
             <h3>Şagird Siyahısı</h3>
-            <input type="search" id="student-search" class="text-input search-sm" placeholder="Ad və ya sinif axtar..." />
+            <div class="filter-inline-controls">
+              <select id="journal-class-filter" class="select-input select-sm">
+                <option value="all">Bütün siniflər</option>
+              </select>
+              <select id="journal-sort" class="select-input select-sm">
+                <option value="default">Sıralama: Standart</option>
+                <option value="score-desc">Bal: Çoxdan aza</option>
+                <option value="score-asc">Bal: Azdan çoxa</option>
+                <option value="name-asc">Ad: A–Z</option>
+              </select>
+              <input type="search" id="student-search" class="text-input search-sm" placeholder="Ad və ya sinif axtar..." />
+            </div>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -246,8 +314,10 @@
                 <tr>
                   <th>Şagird</th>
                   <th>Sinif</th>
+                  <th>Davamiyyət</th>
                   <th>Bal (700)</th>
                   <th>Qiymət</th>
+                  <th>Qeyd</th>
                   <th>Əməliyyat</th>
                 </tr>
               </thead>
@@ -258,6 +328,7 @@
 
         <div class="card chart-card">
           <h3>Canlı Müvəffəqiyyət Qrafiki</h3>
+          <div id="grade-distribution" class="dist-strip"></div>
           <div id="journal-chart" class="bar-chart"></div>
         </div>
       </div>
@@ -268,19 +339,29 @@
       <div class="section-header">
         <div>
           <h2>⏱️ Müəllim Alətləri &amp; Həmkarlar Otağı</h2>
-          <p>Dərsdə vaxtı idarə edin, təsadüfi şagird seçin və həmkarlarla paylaşın.</p>
+          <p>Dərs taymeri, təkrarsız şagird seçici, qrup bölgüsü, 700 bal kalkulyatoru və elan lövhəsi.</p>
         </div>
       </div>
 
       <div class="tools-grid">
+        <!-- DƏRS TAYMERİ -->
         <div class="card tool-card">
           <h3>⏳ Dərs Taymeri (Səsli)</h3>
           <div class="timer-display" id="timer-display">05:00</div>
+          <div class="progress-track" style="margin-bottom:12px;">
+            <div class="progress-fill" id="timer-progress" style="width:100%;"></div>
+          </div>
           <div class="timer-presets">
             <button class="chip" data-mins="1">1 dəq</button>
+            <button class="chip" data-mins="3">3 dəq</button>
             <button class="chip" data-mins="5">5 dəq</button>
             <button class="chip" data-mins="10">10 dəq</button>
             <button class="chip" data-mins="15">15 dəq</button>
+          </div>
+          <div class="custom-timer-row">
+            <input type="number" id="custom-timer-mins" class="text-input" placeholder="Dəq" min="0" max="120" style="max-width:85px;" />
+            <input type="number" id="custom-timer-secs" class="text-input" placeholder="San" min="0" max="59" style="max-width:85px;" />
+            <button id="btn-set-custom-timer" class="btn btn-outline btn-sm">Təyin et</button>
           </div>
           <div class="timer-controls">
             <button id="btn-timer-start" class="btn btn-primary">▶ Başlat</button>
@@ -289,11 +370,58 @@
           </div>
         </div>
 
+        <!-- TƏSADÜFİ ŞAGİRD SEÇİCİ -->
         <div class="card tool-card">
           <h3>🎯 Təsadüfi Şagird Seçici</h3>
-          <p class="muted">Jurnaldakı şagirdlər arasından ədalətli seçim edin.</p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
+            <select id="picker-class-filter" class="select-input select-sm" style="max-width:160px;">
+              <option value="all">Bütün siniflər</option>
+            </select>
+            <label class="toggle-inline">
+              <input type="checkbox" id="chk-picker-norepeat" checked />
+              <span>Təkrarsız</span>
+            </label>
+          </div>
           <div class="picker-result" id="picker-result">Kim cavab verəcək?</div>
-          <button id="btn-pick-student" class="btn btn-secondary">🎲 Şagird Seç</button>
+          <p class="muted" id="picker-remaining-text" style="margin-bottom:10px;"></p>
+          <div class="timer-controls">
+            <button id="btn-pick-student" class="btn btn-secondary">🎲 Şagird Seç</button>
+            <button id="btn-reset-picker" class="btn btn-outline">↺ Siyahını yenilə</button>
+          </div>
+        </div>
+
+        <!-- QRUP BÖLGÜSÜ -->
+        <div class="card tool-card">
+          <h3>👥 Avtomatik Qrup Bölgüsü</h3>
+          <p class="muted">Şagirdləri təsadüfi komandalara bölün.</p>
+          <div class="custom-timer-row" style="margin-top:12px;">
+            <select id="group-class-filter" class="select-input select-sm">
+              <option value="all">Bütün siniflər</option>
+            </select>
+            <input type="number" id="group-count-input" class="text-input" min="2" max="10" value="2" style="max-width:90px;" title="Qrup sayı" />
+            <button id="btn-make-groups" class="btn btn-primary">Böl</button>
+          </div>
+          <div id="groups-output" class="groups-output"></div>
+        </div>
+
+        <!-- 700 BAL KALKULYATORU -->
+        <div class="card tool-card">
+          <h3>🧮 700 Bal Kalkulyatoru</h3>
+          <p class="muted">Sual sayı və düzgün cavaba görə dərhal bal hesablayın.</p>
+          <div class="calc-grid">
+            <div>
+              <label class="field-label">Ümumi sual sayı</label>
+              <input type="number" id="calc-total-q" class="text-input" value="20" min="1" max="200" />
+            </div>
+            <div>
+              <label class="field-label">Düzgün cavab</label>
+              <input type="number" id="calc-correct-q" class="text-input" value="16" min="0" max="200" />
+            </div>
+          </div>
+          <div class="calc-result-box" id="calc-result-box">
+            <strong id="calc-score-700">560 / 700</strong>
+            <span id="calc-meta">80% • Qiymət: 4 (Yaxşı) • 1 sual = 35 bal</span>
+          </div>
         </div>
       </div>
 
@@ -302,15 +430,31 @@
           <img src="images/colleagues.jpg" alt="Müəllim həmkarlar" />
           <div class="colleagues-overlay">
             <h3>👩‍🏫 Həmkarlar Elan &amp; Resurs Lövhəsi</h3>
-            <p>Məktəb elanlarını, iclas vaxtlarını və faydalı materialları burada paylaşın.</p>
+            <p>Məktəb elanlarını, iclas vaxtlarını və faydalı materialları kateqoriya ilə paylaşın.</p>
           </div>
         </div>
 
         <form id="note-form" class="inline-form">
           <input type="text" id="note-author" class="text-input" placeholder="Müəllimin adı" required />
+          <select id="note-tag" class="select-input" style="max-width:150px;">
+            <option value="Elan">📢 Elan</option>
+            <option value="İclas">📅 İclas</option>
+            <option value="Resurs">📚 Resurs</option>
+            <option value="Təcili">🚨 Təcili</option>
+          </select>
           <input type="text" id="note-text" class="text-input" placeholder="Elan və ya resurs qeydi..." required />
           <button type="submit" class="btn btn-primary">+ Paylaş</button>
         </form>
+
+        <div class="filter-inline-controls" style="margin-bottom:12px;">
+          <div class="chip-group" id="note-filter-chips">
+            <button type="button" class="chip active" data-tag="all">Hamısı</button>
+            <button type="button" class="chip" data-tag="Elan">Elan</button>
+            <button type="button" class="chip" data-tag="İclas">İclas</button>
+            <button type="button" class="chip" data-tag="Resurs">Resurs</button>
+            <button type="button" class="chip" data-tag="Təcili">Təcili</button>
+          </div>
+        </div>
 
         <div id="notes-list" class="notes-list"></div>
       </div>
@@ -325,7 +469,7 @@
       <!-- GİRİŞ FORMU -->
       <div id="admin-login-view">
         <h2>🔒 Admin Girişi</h2>
-        <p class="muted">Bu bölmə yalnız portalın rəhbəri üçündür. Şəkli hamı üçün dəyişmək və ziyarətçiləri görmək üçün daxil olun.</p>
+        <p class="muted">Bu bölmə yalnız portalın rəhbəri üçündür. Şəkli hamı üçün dəyişmək, silmə hüququ və ziyarətçiləri görmək üçün daxil olun.</p>
         <div id="firebase-warning" class="alert-box" style="display:none;">
           ⚠️ Firebase hələ qoşulmayıb. <code>script.js</code> faylının yuxarısına Firebase məlumatlarınızı əlavə edin (təlimat arxivdəki <code>FIREBASE_QURASDIRMA.txt</code> faylındadır).
         </div>
@@ -401,49 +545,139 @@
     </div>
   </div>
 
-  
-  <!-- MODAL: AI İLƏ 1 KLİKLİK TEST YARAT -->
+  <!-- MODAL: QARIŞIQ SINAQ SEÇİCİSİ -->
+  <div id="modal-mixed-test" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close="modal-mixed-test">&times;</button>
+      <h2>🎲 Qarışıq Sınaq Hazırla</h2>
+      <p class="muted">Sinif, sual sayı və vaxtı seçin — portal bütün bazadan təsadüfi sınaq toplasın.</p>
+
+      <form id="mixed-test-form" class="ai-form">
+        <div>
+          <label class="field-label">Sinif səviyyəsi</label>
+          <select id="mixed-grade" class="select-input" style="width:100%;">
+            <option value="all">Bütün siniflər (1–9)</option>
+            <option value="1-4">1–4-cü sinif (İbtidai)</option>
+            <option value="5-7">5–7-ci sinif (Orta)</option>
+            <option value="8-9">8–9-cu sinif (Yuxarı)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">Sual sayı (müəllim seçir: 1–50)</label>
+          <div class="chip-group" id="mixed-count-chips">
+            <button type="button" class="chip" data-count="5">5</button>
+            <button type="button" class="chip active" data-count="10">10</button>
+            <button type="button" class="chip" data-count="15">15</button>
+            <button type="button" class="chip" data-count="20">20</button>
+            <button type="button" class="chip" data-count="25">25</button>
+            <button type="button" class="chip" data-count="30">30</button>
+            <button type="button" class="chip" data-count="40">40</button>
+            <button type="button" class="chip" data-count="50">50</button>
+          </div>
+          <div class="custom-count-row">
+            <label for="mixed-custom-count" class="muted">Və ya dəqiq say yazın:</label>
+            <input type="number" id="mixed-custom-count" class="text-input" min="1" max="50" value="10" style="max-width:110px;" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Vaxt (dəqiqə)</label>
+          <input type="number" id="mixed-duration" class="text-input" min="1" max="120" value="15" style="width:100%;" />
+        </div>
+
+        <button type="submit" class="btn btn-secondary" style="width:100%; padding:13px; font-size:15px;">
+          🚀 Sınağı Başlat
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AI İLƏ AVTOMATİK TEST YARAT -->
   <div id="modal-ai-test" class="modal" aria-hidden="true">
     <div class="modal-box">
       <button class="modal-close" data-close="modal-ai-test">&times;</button>
       <h2>✨ AI ilə Avtomatik Test Yarat</h2>
-      <p class="muted">Heç nə yazmağa ehtiyac yoxdur — sadəcə sinfi seçin, AI sualları özü hazırlasın.</p>
+      <p class="muted">Sinfi, fənni, çətinliyi və <strong>sual sayını (1–50)</strong> seçin — suallar avtomatik hazırlansın.</p>
 
       <form id="ai-test-form" class="ai-form">
-        <div>
-          <label class="field-label">Neçənci sinif?</label>
-          <select id="ai-grade" class="select-input" style="width:100%;">
-            <option value="1">1-ci sinif (İbtidai — Çox asan)</option>
-            <option value="2">2-ci sinif (İbtidai — Asan)</option>
-            <option value="3">3-cü sinif (İbtidai)</option>
-            <option value="4" selected>4-cü sinif (İbtidai buraxılış)</option>
-            <option value="5">5-ci sinif (Orta)</option>
-            <option value="6">6-cı sinif (Orta)</option>
-            <option value="7">7-ci sinif (Orta)</option>
-            <option value="8">8-ci sinif (Yuxarı)</option>
-            <option value="9">9-cu sinif (Buraxılış)</option>
-          </select>
+        <div class="form-grid-2" style="margin:0;">
+          <div>
+            <label class="field-label">Neçənci sinif?</label>
+            <select id="ai-grade" class="select-input" style="width:100%;">
+              <option value="1">1-ci sinif (İbtidai)</option>
+              <option value="2">2-ci sinif (İbtidai)</option>
+              <option value="3">3-cü sinif (İbtidai)</option>
+              <option value="4" selected>4-cü sinif (İbtidai)</option>
+              <option value="5">5-ci sinif (Orta)</option>
+              <option value="6">6-cı sinif (Orta)</option>
+              <option value="7">7-ci sinif (Orta)</option>
+              <option value="8">8-ci sinif (Yuxarı)</option>
+              <option value="9">9-cu sinif (Buraxılış)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Çətinlik səviyyəsi</label>
+            <select id="ai-difficulty" class="select-input" style="width:100%;">
+              <option value="qarisiq" selected>Qarışıq (Tövsiyə)</option>
+              <option value="asan">Asan</option>
+              <option value="orta">Orta</option>
+              <option value="cetin">Çətin</option>
+            </select>
+          </div>
         </div>
 
         <div>
           <label class="field-label">Fənn seçin</label>
           <select id="ai-subject" class="select-input" style="width:100%;">
             <option value="Qarışıq">Qarışıq (Bütün fənlərdən)</option>
-            <option value="Riyaziyyat">Riyaziyyat</option>
+            <option value="Riyaziyyat">Riyaziyyat (Sonsuz generasiya)</option>
             <option value="Azərbaycan dili">Azərbaycan dili</option>
             <option value="İngilis dili">İngilis dili</option>
             <option value="Həyat bilgisi">Həyat bilgisi / Təbiət</option>
+            <option value="Tarix">Tarix</option>
+            <option value="Coğrafiya">Coğrafiya</option>
+            <option value="Fizika">Fizika</option>
+            <option value="Kimya">Kimya</option>
+            <option value="Biologiya">Biologiya</option>
+            <option value="İnformatika">İnformatika</option>
+            <option value="Məntiq">Məntiq</option>
           </select>
         </div>
 
         <div>
-          <label class="field-label">Sual sayı (maksimum 10)</label>
+          <label class="field-label">Sual sayı (müəllim seçir: 1–50)</label>
           <div class="chip-group" id="ai-count-chips">
-            <button type="button" class="chip" data-count="5">5 sual</button>
-            <button type="button" class="chip" data-count="8">8 sual</button>
-            <button type="button" class="chip active" data-count="10">10 sual</button>
+            <button type="button" class="chip" data-count="5">5</button>
+            <button type="button" class="chip active" data-count="10">10</button>
+            <button type="button" class="chip" data-count="15">15</button>
+            <button type="button" class="chip" data-count="20">20</button>
+            <button type="button" class="chip" data-count="25">25</button>
+            <button type="button" class="chip" data-count="30">30</button>
+            <button type="button" class="chip" data-count="40">40</button>
+            <button type="button" class="chip" data-count="50">50</button>
+          </div>
+          <div class="custom-count-row">
+            <label for="ai-custom-count" class="muted">Dəqiq sual sayı (1–50):</label>
+            <input type="number" id="ai-custom-count" class="text-input" min="1" max="50" value="10" style="max-width:110px;" />
           </div>
         </div>
+
+        <div class="form-grid-2" style="margin:0;">
+          <div>
+            <label class="field-label">Testin adı (ixtiyari)</label>
+            <input type="text" id="ai-custom-title" class="text-input" placeholder="Avtomatik ad veriləcək" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">Vaxt (dəqiqə)</label>
+            <input type="number" id="ai-duration" class="text-input" min="1" max="180" value="12" style="width:100%;" />
+          </div>
+        </div>
+
+        <label class="toggle-inline">
+          <input type="checkbox" id="ai-launch-now" checked />
+          <span>Yaradılandan sonra dərhal imtahana başla</span>
+        </label>
 
         <button type="submit" id="btn-ai-generate" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;">
           ✨ Testi Avtomatik Hazırla
@@ -452,22 +686,22 @@
     </div>
   </div>
 
-  <!-- MODAL: YENİ TEST / KSQ YARAT (MAKS 10 SUAL) -->
+  <!-- MODAL: YENİ TEST / KSQ YARAT (SƏRBƏST SUAL SAYI) -->
   <div id="modal-create-test" class="modal" aria-hidden="true">
     <div class="modal-box modal-lg">
       <button class="modal-close" data-close="modal-create-test">&times;</button>
       <h2>➕ Yeni Test / KSQ Yarat</h2>
-      <p class="muted">Hər testdə maksimum <strong>10 sual</strong> əlavə edə bilərsiniz (nəticə 700 balla hesablanır).</p>
+      <p class="muted">İstədiyiniz sayda sual (1–100) əlavə edə bilərsiniz. Nəticə avtomatik 700 bal üzərindən hesablanır.</p>
 
       <form id="create-test-form">
         <div class="form-grid-2">
           <div>
             <label class="field-label">Testin adı</label>
-            <input type="text" id="new-test-title" class="text-input" placeholder="Məs: 4-cü sinif KSQ №1" required />
+            <input type="text" id="new-test-title" class="text-input" placeholder="Məs: 5-ci sinif KSQ №2" required style="width:100%;" />
           </div>
           <div>
             <label class="field-label">Sinif səviyyəsi</label>
-            <select id="new-test-grade" class="select-input">
+            <select id="new-test-grade" class="select-input" style="width:100%;">
               <option value="1-4">1–4-cü sinif (Asan)</option>
               <option value="5-7">5–7-ci sinif (Orta)</option>
               <option value="8-9">8–9-cu sinif</option>
@@ -475,23 +709,33 @@
           </div>
           <div>
             <label class="field-label">Fənn</label>
-            <select id="new-test-subject" class="select-input">
+            <select id="new-test-subject" class="select-input" style="width:100%;">
               <option value="Qarışıq">Qarışıq (Hamısı)</option>
               <option value="Riyaziyyat">Riyaziyyat</option>
               <option value="Azərbaycan dili">Azərbaycan dili</option>
-              <option value="Həyat bilgisi">Həyat bilgisi</option>
               <option value="İngilis dili">İngilis dili</option>
+              <option value="Həyat bilgisi">Həyat bilgisi / Təbiət</option>
+              <option value="Tarix">Tarix</option>
+              <option value="Coğrafiya">Coğrafiya</option>
+              <option value="Fizika">Fizika</option>
+              <option value="Kimya">Kimya</option>
+              <option value="Biologiya">Biologiya</option>
+              <option value="İnformatika">İnformatika</option>
+              <option value="Məntiq">Məntiq</option>
             </select>
           </div>
           <div>
             <label class="field-label">Vaxt (dəqiqə)</label>
-            <input type="number" id="new-test-duration" class="text-input" value="10" min="1" max="60" required />
+            <input type="number" id="new-test-duration" class="text-input" value="15" min="1" max="180" required style="width:100%;" />
           </div>
         </div>
 
         <div class="builder-header">
-          <h4>Suallar (<span id="builder-q-count">1</span> / 10)</h4>
-          <button type="button" id="btn-add-question-row" class="btn btn-outline">+ Sual Əlavə Et</button>
+          <h4>Suallar (<span id="builder-q-count">1</span> / 100)</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-add-5-questions" class="btn btn-outline btn-sm">+ 5 Sual</button>
+            <button type="button" id="btn-add-question-row" class="btn btn-outline btn-sm">+ 1 Sual</button>
+          </div>
         </div>
         <div id="builder-questions-list" class="builder-questions-list"></div>
 
@@ -518,13 +762,22 @@
         <div class="progress-track">
           <div class="progress-fill" id="exam-progress"></div>
         </div>
+
+        <div id="exam-navigator" class="exam-navigator" aria-label="Sual xəritəsi"></div>
+
         <div id="exam-question-area"></div>
         <div class="exam-footer">
-          <button id="btn-exam-prev" class="btn btn-outline">← Əvvəlki</button>
-          <span id="exam-step-text">Sual 1 / 10</span>
-          <button id="btn-exam-next" class="btn btn-primary">Növbəti →</button>
-          <button id="btn-exam-finish" class="btn btn-gold" style="display:none;">✓ Testi Bitir</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-exam-prev" class="btn btn-outline">← Əvvəlki</button>
+            <button id="btn-exam-flag" class="btn btn-outline">⭐ İşarələ</button>
+          </div>
+          <span id="exam-step-text" class="muted" style="font-weight:700;">Sual 1 / 10</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-exam-next" class="btn btn-primary">Növbəti →</button>
+            <button id="btn-exam-finish" class="btn btn-gold">✓ Testi Bitir</button>
+          </div>
         </div>
+        <p class="kbd-hint">Qısayollar: <strong>1–4</strong> və ya <strong>A–D</strong> variant seçimi • <strong>← →</strong> suallar arası keçid</p>
       </div>
 
       <div id="exam-result" style="display:none;">
@@ -535,16 +788,47 @@
           <p id="result-summary"></p>
         </div>
 
+        <div class="result-stats-row" id="result-stats-row"></div>
+
         <div class="save-to-journal-box">
-          <input type="text" id="exam-student-name" class="text-input" placeholder="Şagirdin adını yazın (jurnala köçürmək üçün)" />
-          <button id="btn-save-exam-journal" class="btn btn-secondary">📊 Nəticəni Jurnala Yaz</button>
+          <input type="text" id="exam-student-name" class="text-input" placeholder="Şagirdin adı və soyadı" />
+          <input type="text" id="exam-student-class" class="text-input" placeholder="Sinif (məs. 5A)" style="max-width:130px;" />
+          <button id="btn-save-exam-journal" class="btn btn-secondary">📊 Jurnala Yaz</button>
+        </div>
+
+        <div class="review-filter-bar">
+          <div class="chip-group" id="review-filter-chips">
+            <button type="button" class="chip active" data-rf="all">Hamısı</button>
+            <button type="button" class="chip" data-rf="bad">Yalnız Səhvlər</button>
+            <button type="button" class="chip" data-rf="ok">Yalnız Düzgünlər</button>
+          </div>
+          <button id="btn-print-result" class="btn btn-outline btn-sm">🖨️ Nəticə Vərəqəsi</button>
         </div>
 
         <div id="result-review" class="result-review"></div>
         <div class="modal-actions">
+          <button class="btn btn-outline" id="btn-exam-retake">↻ Yenidən İşlə</button>
           <button class="btn btn-primary" id="btn-exam-done">Bağla</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TESTİ ÇAP ET (CAVAB AÇARI İLƏ) -->
+  <div id="modal-print-test" class="modal" aria-hidden="true">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close="modal-print-test">&times;</button>
+      <div class="table-top-row" style="margin-bottom:14px;">
+        <h2>🖨️ Testin Çap Önizləməsi</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="toggle-inline">
+            <input type="checkbox" id="chk-include-answers" checked />
+            <span>Cavab açarı əlavə et</span>
+          </label>
+          <button id="btn-do-print-sheet" class="btn btn-primary">🖨️ İndi Çap Et / PDF</button>
+        </div>
+      </div>
+      <div id="print-sheet-preview" class="print-sheet-preview"></div>
     </div>
   </div>
 
