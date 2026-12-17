@@ -251,12 +251,12 @@
         </div>
         <div class="header-actions">
           <button id="btn-export-csv" class="btn btn-secondary">📥 CSV / Excel Yüklə</button>
-          <button id="btn-export-json" class="btn btn-outline">💾 Ehtiyat Nüsxə (JSON)</button>
-          <label class="btn btn-outline" for="import-json-input" style="cursor:pointer;">
+          <button id="btn-export-json" class="btn btn-outline admin-only" style="display:none;">💾 Ehtiyat Nüsxə (JSON)</button>
+          <label class="btn btn-outline admin-only" for="import-json-input" style="cursor:pointer; display:none;">
             📂 Bərpa Et
             <input type="file" id="import-json-input" accept=".json" hidden />
           </label>
-          <button id="btn-reset-data" class="btn btn-outline">↺ İlkin Məlumatlar</button>
+          <button id="btn-reset-data" class="btn btn-outline admin-only" style="display:none;">↺ İlkin Məlumatlar</button>
         </div>
       </div>
 
@@ -283,7 +283,10 @@
         </div>
       </div>
 
-      <form id="student-form" class="inline-form card">
+      <div id="journal-readonly-banner" class="alert-box" style="margin-bottom:14px;">
+        🔒 <strong>Yalnız baxış rejimi:</strong> Sinif yoldaşları öz ballarına baxa bilərlər. Bal yazmaq, davamiyyət və redaktə yalnız müəllim / admin girişi ilə mümkündür.
+      </div>
+      <form id="student-form" class="inline-form card admin-only-flex" style="display:none;">
         <input type="text" id="student-name" class="text-input" placeholder="Şagirdin adı və soyadı" required />
         <input type="text" id="student-class" class="text-input" placeholder="Sinif (məs. 5B)" required />
         <input type="number" id="student-score" class="text-input" placeholder="Bal (0–700)" min="0" max="700" required />
@@ -790,10 +793,13 @@
 
         <div class="result-stats-row" id="result-stats-row"></div>
 
-        <div class="save-to-journal-box">
+        <div class="save-to-journal-box admin-only-flex" style="display:none;">
           <input type="text" id="exam-student-name" class="text-input" placeholder="Şagirdin adı və soyadı" />
           <input type="text" id="exam-student-class" class="text-input" placeholder="Sinif (məs. 5A)" style="max-width:130px;" />
           <button id="btn-save-exam-journal" class="btn btn-secondary">📊 Jurnala Yaz</button>
+        </div>
+        <div id="exam-readonly-note" class="muted" style="text-align:center; margin-bottom:12px; font-size:13px;">
+          ℹ️ Nəticəni yalnız müəllim / admin jurnala yaza bilər.
         </div>
 
         <div class="review-filter-bar">

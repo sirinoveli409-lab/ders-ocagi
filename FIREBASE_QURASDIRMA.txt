@@ -1,0 +1,27 @@
+DƏRS OCAĞI — FİREBASE ADMİN PANELİ VƏ JURNAL QORUMASI (PULSUZ)
+
+1. https://console.firebase.google.com/ saytına Google hesabınızla daxil olun və layihənizi seçin (ders-ocagi).
+2. Authentication (Giriş):
+   - Sol menyudan Build > Authentication > Get started seçin.
+   - Sign-in method > Email/Password aktivləşdirin.
+   - Users bölməsindən "Add user" basıb öz admin / müəllim e-poçt və şifrələrinizi yaradın (yalnız bu hesablar jurnala yaza və redaktə edə biləcək!).
+3. Firestore Database:
+   - Sol menyudan Firestore > Rules bölməsinə keçin.
+   - Aşağıdakı qaydaları yapışdırıb Publish basın:
+     rules_version = '2';
+     service cloud.firestore {
+       match /databases/{database}/documents {
+         match /settings/{docId} {
+           allow read: if true;
+           allow write: if request.auth != null;
+         }
+         match /visits/{visitId} {
+           allow create: if true;
+           allow read, update, delete: if request.auth != null;
+         }
+         match /students/{studentId} {
+           allow read: if true;
+           allow write: if request.auth != null;
+         }
+       }
+     }

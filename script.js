@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
   collection,
   addDoc,
   getDocs,
@@ -425,6 +426,57 @@ async function saveGlobalHeroPhoto(src) {
   }
 }
 
+/* --- FIREBASE: ORTAQ ŞAGİRD JURNALI (hamı oxuyur, yalnız admin yazır) --- */
+async function loadGlobalStudents() {
+  if (!db) return;
+  try {
+    const snap = await getDocs(collection(db, "students"));
+    if (!snap.empty) {
+      const list = [];
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        list.push({
+          id: d.id ?? docSnap.id,
+          name: d.name || "",
+          cls: d.cls || "",
+          score: Math.max(0, Math.min(MAX_SCORE, Number(d.score) || 0)),
+          status: d.status || "present",
+          note: d.note || ""
+        });
+      });
+      state.students = list;
+      saveData(STORAGE_KEYS.students, state.students);
+      renderJournal();
+    }
+  } catch {}
+}
+
+async function saveStudentCloud(student) {
+  if (!db || !state.isAdmin) return;
+  try {
+    await setDoc(doc(db, "students", String(student.id)), {
+      id: student.id,
+      name: student.name,
+      cls: student.cls,
+      score: student.score,
+      status: student.status || "present",
+      note: student.note || "",
+      updatedAt: serverTimestamp()
+    });
+  } catch (err) {
+    showToast("Buluda yazılarkən xəta: " + err.message);
+  }
+}
+
+async function deleteStudentCloud(id) {
+  if (!db || !state.isAdmin) return;
+  try {
+    await deleteDoc(doc(db, "students", String(id)));
+  } catch (err) {
+    showToast("Buluddan silinərkən xəta: " + err.message);
+  }
+}
+
 async function loadGlobalHeroPhoto() {
   if (!db) return;
   try {
@@ -483,6 +535,13 @@ function updateAdminUI() {
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.style.display = state.isAdmin ? "inline-flex" : "none";
   });
+  document.querySelectorAll(".admin-only-flex").forEach((el) => {
+    el.style.display = state.isAdmin ? "flex" : "none";
+  });
+  const roBanner = $("journal-readonly-banner");
+  if (roBanner) roBanner.style.display = state.isAdmin ? "none" : "block";
+  const examRoNote = $("exam-readonly-note");
+  if (examRoNote) examRoNote.style.display = state.isAdmin ? "none" : "block";
   $("btn-open-admin").textContent = state.isAdmin ? "🛡️ Admin" : "🔒 Admin";
   $("admin-login-view").style.display = state.isAdmin ? "none" : "block";
   $("admin-dashboard-view").style.display = state.isAdmin ? "block" : "none";
@@ -1050,14 +1109,26 @@ function renderJournal() {
     ? visible
         .map((s) => {
           const att = ATT_LABELS[s.status || "present"] || ATT_LABELS.present;
+          const attCell = state.isAdmin
+            ? `<button class="att-btn ${att.cls}" onclick="cycleAttendance(${s.id})">${att.text}</button>`
+            : `<span class="att-btn ${att.cls}" style="cursor:default;">${att.text}</span>`;
+          const scoreCell = state.isAdmin
+            ? `<input type="number" class="score-input-sm" min="0" max="${MAX_SCORE}" value="${s.score}" onchange="updateStudentScore(${s.id}, this.value)" />`
+            : `<strong>${s.score} / 700</strong>`;
+          const noteCell = state.isAdmin
+            ? `<input type="text" class="note-input-sm" value="${escapeHtml(s.note || "")}" placeholder="Qeyd..." onchange="updateStudentNote(${s.id}, this.value)" />`
+            : `<span class="muted">${escapeHtml(s.note || "—")}</span>`;
+          const actCell = state.isAdmin
+            ? `<button class="btn-danger-sm" onclick="deleteStudent(${s.id})">Sil</button>`
+            : `<span class="muted" title="Yalnız baxış">🔒</span>`;
           return `<tr>
             <td><strong>${escapeHtml(s.name)}</strong></td>
             <td><span class="badge badge-blue">${escapeHtml(s.cls)}</span></td>
-            <td><button class="att-btn ${att.cls}" onclick="cycleAttendance(${s.id})">${att.text}</button></td>
-            <td><input type="number" class="score-input-sm" min="0" max="${MAX_SCORE}" value="${s.score}" onchange="updateStudentScore(${s.id}, this.value)" /></td>
+            <td>${attCell}</td>
+            <td>${scoreCell}</td>
             <td>${gradeLabel(s.score)}</td>
-            <td><input type="text" class="note-input-sm" value="${escapeHtml(s.note || "")}" placeholder="Qeyd..." onchange="updateStudentNote(${s.id}, this.value)" /></td>
-            <td><button class="btn-danger-sm admin-only" style="display:${state.isAdmin ? "inline-flex" : "none"}" onclick="deleteStudent(${s.id})">Sil</button></td>
+            <td>${noteCell}</td>
+            <td>${actCell}</td>
           </tr>`;
         })
         .join("")
@@ -1090,33 +1161,40 @@ function renderJournal() {
 }
 
 window.cycleAttendance = function (id) {
-  const s = state.students.find((x) => x.id === id);
+  if (!state.isAdmin) return showToast("Davamiyyəti yalnız müəllim / admin dəyişə bilər.");
+  const s = state.students.find((x) => String(x.id) === String(id));
   if (!s) return;
   const cur = s.status || "present";
   s.status = ATT_LABELS[cur]?.next || "present";
   saveData(STORAGE_KEYS.students, state.students);
+  saveStudentCloud(s);
   renderJournal();
 };
 
 window.updateStudentScore = function (id, val) {
-  const s = state.students.find((x) => x.id === id);
+  if (!state.isAdmin) return showToast("Balı yalnız müəllim / admin dəyişə bilər.");
+  const s = state.students.find((x) => String(x.id) === String(id));
   if (!s) return;
   s.score = Math.max(0, Math.min(MAX_SCORE, Number(val) || 0));
   saveData(STORAGE_KEYS.students, state.students);
+  saveStudentCloud(s);
   renderJournal();
 };
 
 window.updateStudentNote = function (id, val) {
-  const s = state.students.find((x) => x.id === id);
+  if (!state.isAdmin) return showToast("Qeydi yalnız müəllim / admin dəyişə bilər.");
+  const s = state.students.find((x) => String(x.id) === String(id));
   if (!s) return;
   s.note = val.trim();
   saveData(STORAGE_KEYS.students, state.students);
+  saveStudentCloud(s);
 };
 
 window.deleteStudent = function (id) {
-  if (!state.isAdmin) return showToast("Yalnız Admin silə bilər.");
-  state.students = state.students.filter((x) => x.id !== id);
+  if (!state.isAdmin) return showToast("Yalnız müəllim / admin silə bilər.");
+  state.students = state.students.filter((x) => String(x.id) !== String(id));
   saveData(STORAGE_KEYS.students, state.students);
+  deleteStudentCloud(id);
   renderJournal();
 };
 
@@ -1722,6 +1800,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyTheme(state.theme);
   applyHeroPhotoLocal(state.heroPhoto);
   loadGlobalHeroPhoto();
+  loadGlobalStudents();
   logVisit("Sayta giriş");
 
   renderTests();
@@ -1987,18 +2066,21 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("btn-save-exam-journal").addEventListener("click", () => {
+    if (!state.isAdmin) return showToast("Nəticəni jurnala yalnız müəllim / admin yaza bilər.");
     const name = $("exam-student-name").value.trim();
     if (!name) return showToast("Şagirdin adını yazın.");
     const cls = $("exam-student-class").value.trim() || examSession.grade;
-    state.students.unshift({
+    const newStudent = {
       id: Date.now(),
       name,
       cls,
       score: examSession.lastScore || 0,
       status: "present",
       note: examSession.title
-    });
+    };
+    state.students.unshift(newStudent);
     saveData(STORAGE_KEYS.students, state.students);
+    saveStudentCloud(newStudent);
     renderJournal();
     logVisit(`Jurnala yazıldı: ${name} (${examSession.lastScore}/700)`);
     $("exam-student-name").value = "";
@@ -2042,15 +2124,18 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("student-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    state.students.unshift({
+    if (!state.isAdmin) return showToast("Jurnala şagird yalnız müəllim / admin əlavə edə bilər.");
+    const newStudent = {
       id: Date.now(),
       name: $("student-name").value.trim(),
       cls: $("student-class").value.trim(),
       score: Math.max(0, Math.min(MAX_SCORE, Number($("student-score").value) || 0)),
       status: "present",
       note: $("student-note").value.trim()
-    });
+    };
+    state.students.unshift(newStudent);
     saveData(STORAGE_KEYS.students, state.students);
+    saveStudentCloud(newStudent);
     renderJournal();
     e.target.reset();
     showToast("Şagird jurnala əlavə edildi!");
@@ -2064,6 +2149,7 @@ document.addEventListener("DOMContentLoaded", () => {
     e.target.value = "";
   });
   $("btn-reset-data").addEventListener("click", () => {
+    if (!state.isAdmin) return showToast("Yalnız müəllim / admin bərpa edə bilər.");
     if (!confirm("İlkin məlumatlar bərpa edilsin?")) return;
     state.tests = structuredClone(DEFAULT_TESTS);
     state.students = structuredClone(DEFAULT_STUDENTS);
