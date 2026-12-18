@@ -1,12 +1,10 @@
-# Təhsil İşıqları — Müəllim və Həmkarlar Portalı
+# Dərs Ocağı — Peşəkar Müəllim Portalı
 
-Bu qovluq Visual Studio Code-da işlətmək üçün 3 əsas fayla bölünmüşdür:
-- `index.html` — Saytın əsas strukturu
-- `style.css` — Dizayn, animasiyalar və çap stilləri
-- `script.js` — Bütün interaktiv funksiyalar (Dərs cədvəli, Şagird jurnalı + CSV ixrac, Test & KSQ konstruktoru və onlayn test sistemi, Həmkarlar otağı, Taymer və s.)
-- `images/` — Portalda istifadə olunan illüstrasiyalar
+**Dərs Ocağı (Ders Ocagi)** — müəllimlər və şagirdlər üçün onlayn tədris portalı:
 
-## Visual Studio Code-da necə işə salmalı?
-1. Bu qovluğu (`tehsil_isiqlari_vscode`) Visual Studio Code-da **File > Open Folder...** ilə açın.
-2. Ən rahat üsul: VS Code-da **Live Server** genişlənməsini quraşdırın və `index.html` faylının üzərində sağ klik edib **"Open with Live Server"** seçin.
-3. Və ya sadəcə `index.html` faylına iki dəfə klikləyib brauzerdə açın.
+- 1–9-cu siniflər üzrə 700 ballıq KSQ və sınaq testləri (1–50 sərbəst sual seçimi)
+- 11 fənn üzrə AI avtomatik test generatoru
+- Canlı Şagird Jurnalı (təsdiqlənmiş müəllimlər üçün redaktə, şagirdlər üçün yalnız baxış)
+- Həftəlik dərs cədvəli, taymer, təkrarsız şagird seçici və qrup bölgüsü
+
+Sayt: https://sirinoveli409-lab.github.io/tehsil-isiqlari/
