@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sirinoveli409-lab.github.io/tehsil-isiqlari/sitemap.xml
+Sitemap: https://sirinoveli409-lab.github.io/ders-ocagi/sitemap.xml

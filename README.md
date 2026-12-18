@@ -7,4 +7,4 @@
 - Canlı Şagird Jurnalı (təsdiqlənmiş müəllimlər üçün redaktə, şagirdlər üçün yalnız baxış)
 - Həftəlik dərs cədvəli, taymer, təkrarsız şagird seçici və qrup bölgüsü
 
-Sayt: https://sirinoveli409-lab.github.io/tehsil-isiqlari/
+Sayt: https://sirinoveli409-lab.github.io/ders-ocagi/
